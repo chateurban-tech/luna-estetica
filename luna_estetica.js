@@ -730,7 +730,7 @@ function renderPatientAppointments(p, appts, evolution, diagnosisContent, recomm
             <div><strong>${esc(treatmentNames)}</strong></div>
             <div>${esc(a.specialist || '—')}</div>
             <div>${esc(a.totalText || 'S/ 0.00')}</div>
-            <button class="btn light" type="button" onclick="showAppointmentDetail(${a.id})">Ver</button>
+            <button class="btn light" type="button" onclick="showAppointmentDetail(${esc(JSON.stringify(String(a.id)))})">Ver</button>
           </div>`;
         }).join('')}
         <div class="mobile-history">
@@ -1025,7 +1025,8 @@ async function saveAppointment(){
   pendingAppointment = appointment;
   savingAppointment = true;
   try {
-    await enviarApi('guardarAtencion', { idPaciente: p.idPaciente, atencion: appointment });
+    const resultado = await enviarApi('guardarAtencion', { idPaciente: p.idPaciente, atencion: appointment });
+    if (resultado.idAtencion) appointment.id = resultado.idAtencion;
   } catch (error) {
     toast(error.message || 'No se pudo guardar la atención. Vuelve a intentarlo.');
     return;
