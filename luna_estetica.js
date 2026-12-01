@@ -147,7 +147,7 @@ function mapearPacienteApi(item) {
       calcularEdadDesdeIso(fechaNacimiento),
 
     last:
-      'Sin atenciones',
+      item.atenciones?.length ? (item.atenciones[0].date ? formatDisplayDateShort(item.atenciones[0].date) : 'Atención registrada') : 'Sin atenciones',
 
     birthDate:
       fechaNacimiento,
@@ -190,10 +190,10 @@ function mapearPacienteApi(item) {
       String(item.estado || '').trim(),
 
     hasAttention:
-      false,
+      Array.isArray(item.atenciones) && item.atenciones.length > 0,
 
     appointments:
-      []
+      Array.isArray(item.atenciones) ? item.atenciones : []
   };
 }
 
@@ -909,7 +909,11 @@ function getSelectedDiagnoses(){
     .map(b=>b.textContent.trim());
 }
 
+let pendingAppointment = null;
+let savingAppointment = false;
+
 function resetAppointmentForm(){
+  pendingAppointment = null;
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   const lastAppointment = Array.isArray(p?.appointments) && p.appointments.length ? p.appointments[0] : null;
   const isFirstTime = !lastAppointment;
@@ -970,7 +974,8 @@ function resetAppointmentForm(){
   }
 }
 
-function saveAppointment(){
+async function saveAppointment(){
+  if (savingAppointment) return;
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   if(!p){toast('No se encontró al paciente.');return}
 
@@ -993,7 +998,7 @@ function saveAppointment(){
     : (document.getElementById('appointmentNextApprox')?.value.trim() || '');
 
   const appointment={
-    id: Date.now(),
+    id: pendingAppointment?.id || Date.now() * 1000 + Math.floor(Math.random() * 1000),
     date,
     branch,
     specialist,
@@ -1009,6 +1014,17 @@ function saveAppointment(){
     nextRecommendation
   };
 
+  pendingAppointment = appointment;
+  savingAppointment = true;
+  try {
+    await enviarApi('guardarAtencion', { idPaciente: p.idPaciente, atencion: appointment });
+  } catch (error) {
+    toast(error.message || 'No se pudo guardar la atención. Vuelve a intentarlo.');
+    return;
+  } finally {
+    savingAppointment = false;
+  }
+  pendingAppointment = null;
   if(!Array.isArray(p.appointments)) p.appointments=[];
   p.appointments.unshift(appointment);
   p.hasAttention=true;
