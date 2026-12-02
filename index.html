@@ -297,6 +297,11 @@
                 <button class="btn dark" onclick="openSimpleListModal('payment')">+ Agregar medio de pago</button>
               </div>
               <div class="settings-card card">
+                <h4>Promociones y descuentos</h4>
+                <div id="promotionsList" class="settings-mini-list"></div>
+                <button class="btn dark" type="button" onclick="openPromotionModal()">+ Agregar promoción</button>
+              </div>
+              <div class="settings-card card">
                 <h4>Consentimiento</h4>
                 <p class="muted">Texto legal que el paciente acepta al registrarse.</p>
                 <div id="consentVersionBox" class="settings-note"></div>
@@ -512,8 +517,14 @@
         <aside class="sticky-total card">
           <div class="eyebrow">RESUMEN DE COBRO</div>
           <div style="margin-top:22px"><label>MEDIO DE PAGO</label><select id="appointmentPayment"><option value="">Seleccionar</option><option>Yape</option><option>Efectivo</option><option>Plin</option><option>Tarjeta</option><option>Transferencia</option></select></div>
-          <div style="margin-top:15px"><label>DESCUENTO</label><input id="discount" type="number" value="0" min="0" oninput="calcTotal()"/></div>
-          <div style="margin-top:22px"><div class="amount-line"><span>Tratamientos</span><strong id="sumTreat">S/ 79.00</strong></div><div class="amount-line"><span>Productos</span><strong id="sumProd">S/ 49.00</strong></div><div class="amount-line"><span>Descuento</span><strong id="sumDisc">- S/ 0.00</strong></div><div class="total-line"><span>Total</span><span id="grandTotal">S/ 128.00</span></div></div>
+          <div style="margin-top:22px">
+            <div class="amount-line"><span>Tratamientos</span><strong id="sumTreat">S/ 0.00</strong></div>
+            <div class="amount-line"><span>Productos</span><strong id="sumProd">S/ 0.00</strong></div>
+            <div style="margin:15px 0"><label for="discountMode">PROMOCIÓN O DESCUENTO</label><select id="discountMode" onchange="changeDiscountMode()"><option value="none">Sin descuento</option><option value="monto">Monto fijo</option><option value="porcentaje">Porcentaje</option></select></div>
+            <div id="discountValueWrap" class="hidden" style="margin:12px 0"><label id="discountValueLabel" for="discount">VALOR DEL DESCUENTO</label><input id="discount" type="number" value="0" min="0" step="0.01" oninput="calcTotal()"/></div>
+            <div class="amount-line"><span>Descuento</span><strong id="sumDisc">- S/ 0.00</strong></div>
+            <div class="total-line"><span>Total</span><span id="grandTotal">S/ 0.00</span></div>
+          </div>
           <button class="btn dark" onclick="saveAppointment()">Guardar atención</button><div class="small-note">El total se calcula automáticamente y se validará nuevamente al guardar.</div>
         </aside>
       </div>
@@ -616,7 +627,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261201-4" defer></script>
+<script src="luna_estetica.js?v=20261201-6" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
@@ -746,14 +757,3 @@
       <div>
         <label>TEXTO DE CONSENTIMIENTO</label>
         <textarea id="consentTextInput" rows="6" placeholder="Escribe el texto de consentimiento"></textarea>
-      </div>
-    </div>
-    <div class="catalog-modal__actions">
-      <button class="btn light" onclick="closeConsentModal()">Cancelar</button>
-      <button class="btn dark" onclick="saveConsent()">Guardar</button>
-    </div>
-  </div>
-</div>
-
-</body>
-</html>
