@@ -2147,8 +2147,12 @@ async function saveCatalogItem(){
 
   if(currentCatalogType === 'treatment' || currentCatalogType === 'product'){
     if(!servicesCatalogLoaded){
-      toast('El catálogo todavía no está disponible.');
-      return;
+      try {
+        await cargarCatalogoServicios();
+      } catch(error) {
+        toast(error.message || 'No se pudo cargar el catálogo. Inténtalo de nuevo.');
+        return;
+      }
     }
     const price = Number(field2);
     if(field2 === '' || !Number.isFinite(price) || price < 0){
@@ -2415,4 +2419,9 @@ cargarEstadosCitaDesdeApi().catch(error => {
     'No se pudieron precargar los estados de cita:',
     error
   );
+});
+
+cargarCatalogoServicios().catch(error => {
+  console.warn('No se pudo cargar el catálogo de tratamientos y productos:', error);
+  toast('No se pudo cargar el catálogo de tratamientos y productos.');
 });
