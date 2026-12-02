@@ -892,10 +892,55 @@ diagnoses.forEach(d=>{
 });
 
 let treatments=[], products=[];
-function renderTreatments(){const el=document.getElementById('treatments');el.innerHTML=treatments.map((t,i)=>`<div class="line-item"><div><label>TRATAMIENTO</label><select onchange="treatments[${i}].name=this.value"><option ${t.name==='Hydra Facial'?'selected':''}>Hydra Facial</option><option>Limpieza profunda</option><option>Peeling facial</option></select></div><div><label>PRECIO</label><input type="number" value="${t.price}" oninput="treatments[${i}].price=+this.value;calcTotal()"/></div><button class="remove" onclick="treatments.splice(${i},1);renderTreatments();calcTotal()">×</button></div>`).join('')}
-function addTreatment(){treatments.push({name:'Hydra Facial',price:79});renderTreatments();calcTotal()}
-function renderProducts(){const el=document.getElementById('products');el.innerHTML=products.map((p,i)=>`<div class="product-item"><div><label>PRODUCTO</label><select><option>${p.name}</option><option>Protector solar FPS 50</option><option>Limpiador facial</option></select></div><div><label>CANT.</label><input type="number" min="1" value="${p.qty}" oninput="products[${i}].qty=+this.value;calcTotal()"/></div><div><label>P. UNIT.</label><input type="number" value="${p.price}" oninput="products[${i}].price=+this.value;calcTotal()"/></div><div><label>SUBTOTAL</label><input disabled value="S/ ${(p.qty*p.price).toFixed(2)}"/></div><button class="remove" onclick="products.splice(${i},1);renderProducts();calcTotal()">×</button></div>`).join('')}
-function addProduct(){products.push({name:'Sérum hidratante',qty:1,price:49});renderProducts();calcTotal()}
+function renderTreatments(){
+  document.getElementById('treatments').innerHTML = treatments.map((item, index) => `
+    <div class="line-item">
+      <div><label>TRATAMIENTO</label><select onchange="selectTreatment(${index}, this.value)">
+        ${treatmentsCatalog.filter(t => t.active || String(t.id) === String(item.id)).map(t =>
+          `<option value="${esc(t.id)}" ${String(t.id) === String(item.id) ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
+      </select></div>
+      <div><label>PRECIO</label><input type="number" min="0" value="${item.price}" oninput="treatments[${index}].price=+this.value;calcTotal()"/></div>
+      <button class="remove" onclick="treatments.splice(${index},1);renderTreatments();calcTotal()">×</button>
+    </div>`).join('');
+}
+function selectTreatment(index, id){
+  const item = treatmentsCatalog.find(t => String(t.id) === id);
+  if (!item) return;
+  treatments[index] = { id: item.id, name: item.name, price: item.price };
+  renderTreatments();
+  calcTotal();
+}
+function addTreatment(){
+  const item = treatmentsCatalog.find(t => t.active);
+  if (!item) { toast('No hay tratamientos disponibles.'); return; }
+  treatments.push({ id: item.id, name: item.name, price: item.price });
+  renderTreatments(); calcTotal();
+}
+function renderProducts(){
+  document.getElementById('products').innerHTML = products.map((item, index) => `
+    <div class="product-item">
+      <div><label>PRODUCTO</label><select onchange="selectProduct(${index}, this.value)">
+        ${productsCatalog.filter(p => p.active || String(p.id) === String(item.id)).map(p =>
+          `<option value="${esc(p.id)}" ${String(p.id) === String(item.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
+      </select></div>
+      <div><label>CANT.</label><input type="number" min="1" value="${item.qty}" oninput="products[${index}].qty=+this.value;calcTotal()"/></div>
+      <div><label>P. UNIT.</label><input type="number" min="0" value="${item.price}" oninput="products[${index}].price=+this.value;calcTotal()"/></div>
+      <div><label>SUBTOTAL</label><input disabled value="S/ ${(item.qty * item.price).toFixed(2)}"/></div>
+      <button class="remove" onclick="products.splice(${index},1);renderProducts();calcTotal()">×</button>
+    </div>`).join('');
+}
+function selectProduct(index, id){
+  const item = productsCatalog.find(p => String(p.id) === id);
+  if (!item) return;
+  products[index] = { id: item.id, name: item.name, price: item.price, qty: products[index].qty };
+  calcTotal();
+}
+function addProduct(){
+  const item = productsCatalog.find(p => p.active);
+  if (!item) { toast('No hay productos disponibles.'); return; }
+  products.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+  calcTotal();
+}
 function calcTotal(){const t=treatments.reduce((a,b)=>a+(+b.price||0),0),p=products.reduce((a,b)=>a+(+b.qty||0)*(+b.price||0),0),d=+document.getElementById('discount').value||0,total=Math.max(0,t+p-d);document.getElementById('sumTreat').textContent=`S/ ${t.toFixed(2)}`;document.getElementById('sumProd').textContent=`S/ ${p.toFixed(2)}`;document.getElementById('sumDisc').textContent=`- S/ ${d.toFixed(2)}`;document.getElementById('grandTotal').textContent=`S/ ${total.toFixed(2)}`;renderProducts()}
 function setNextMode(m){document.getElementById('dateMode').classList.toggle('active',m==='date');document.getElementById('approxMode').classList.toggle('active',m==='approx');document.getElementById('nextDate').classList.toggle('hidden',m!=='date');document.getElementById('nextApprox').classList.toggle('hidden',m!=='approx')}
 function esc(v){
@@ -1225,16 +1270,20 @@ let diagnostics = [
   { id: 4, name: 'Manchas', category: 'Condición', active: true }
 ];
 
-let treatmentsCatalog = [
-  { id: 1, name: 'Hydra Facial', price: 79, active: true },
-  { id: 2, name: 'Limpieza profunda', price: 95, active: true },
-  { id: 3, name: 'Peeling facial', price: 110, active: true }
-];
+let treatmentsCatalog = [];
+let productsCatalog = [];
+let servicesCatalogLoaded = false;
 
-let productsCatalog = [
-  { id: 1, name: 'Sérum hidratante', price: 49, active: true },
-  { id: 2, name: 'Protector solar FPS 50', price: 65, active: true }
-];
+async function cargarCatalogoServicios() {
+  const resultado = await enviarApi('listarCatalogoServicios');
+  treatmentsCatalog = resultado.catalogo.treatment;
+  productsCatalog = resultado.catalogo.product;
+  servicesCatalogLoaded = true;
+  renderTreatmentsSettings();
+  renderProductsSettings();
+  renderTreatments();
+  renderProducts();
+}
 
 let branchesCatalog = [];
 let branchesLoaded = false;
@@ -1645,7 +1694,7 @@ function renderTreatmentsSettings(){
   if(!list) return;
   list.innerHTML = treatmentsCatalog.map(t => `
     <div class="settings-list__row">
-      <div>${t.name}</div>
+      <div>${esc(t.name)}</div>
       <div>S/${t.price}</div>
       <div><span class="status-pill">${t.active ? 'Activo' : 'Inactivo'}</span></div>
       <div><button class="btn light" type="button" onclick="openCatalogModal('treatment', ${t.id})">Editar</button></div>
@@ -1658,7 +1707,7 @@ function renderProductsSettings(){
   if(!list) return;
   list.innerHTML = productsCatalog.map(p => `
     <div class="settings-list__row">
-      <div>${p.name}</div>
+      <div>${esc(p.name)}</div>
       <div>S/${p.price}</div>
       <div><span class="status-pill">${p.active ? 'Activo' : 'Inactivo'}</span></div>
       <div><button class="btn light" type="button" onclick="openCatalogModal('product', ${p.id})">Editar</button></div>
@@ -2038,9 +2087,12 @@ function saveConsent(){
   closeConsentModal();
 }
 
+let pendingCatalogId = null;
+
 function openCatalogModal(type, id = null){
   currentCatalogType = type;
   catalogEditId = id;
+  pendingCatalogId = id || Date.now() * 1000 + Math.floor(Math.random() * 1000);
   const title = document.getElementById('catalogModalTitle');
   const eyebrow = document.getElementById('catalogModalEyebrow');
   const nameLabel = document.getElementById('catalogNameLabel');
@@ -2082,7 +2134,7 @@ function closeCatalogModal(){
   document.getElementById('catalogItemModal')?.classList.add('hidden');
 }
 
-function saveCatalogItem(){
+async function saveCatalogItem(){
   const name = String(document.getElementById('catalogName')?.value || '').trim();
   const field2 = String(document.getElementById('catalogField2')?.value || '').trim();
   const active = document.getElementById('catalogStatus')?.value === 'active';
@@ -2090,6 +2142,37 @@ function saveCatalogItem(){
   if(!name){
     alert('Completa el nombre del registro.');
     document.getElementById('catalogName')?.focus();
+    return;
+  }
+
+  if(currentCatalogType === 'treatment' || currentCatalogType === 'product'){
+    if(!servicesCatalogLoaded){
+      toast('El catálogo todavía no está disponible.');
+      return;
+    }
+    const price = Number(field2);
+    if(field2 === '' || !Number.isFinite(price) || price < 0){
+      alert('Ingresa un precio válido.');
+      return;
+    }
+    const item = {
+      id: pendingCatalogId,
+      name, price, active
+    };
+    const button = document.querySelector('#catalogItemModal button[onclick="saveCatalogItem()"]');
+    if(button?.disabled) return;
+    if(button) button.disabled = true;
+    try {
+      await enviarApi('guardarCatalogoServicio', { tipo: currentCatalogType, item });
+      await cargarCatalogoServicios();
+      catalogEditId = null;
+      closeCatalogModal();
+      toast('Registro guardado correctamente.');
+    } catch(error) {
+      toast(error.message || 'No se pudo guardar el registro.');
+    } finally {
+      if(button) button.disabled = false;
+    }
     return;
   }
 
