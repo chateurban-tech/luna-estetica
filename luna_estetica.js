@@ -1,4 +1,6 @@
 let patients = [];
+let promotions = [];
+let promotionRequestId = null;
 let patientsLoaded = false;
 let patientsLoadingPromise = null;
 
@@ -784,6 +786,7 @@ function showAppointmentDetail(id){
         <div class="prototype-detail-item prototype-detail-item--wide"><div class="k">OBSERVACIONES</div><div class="v">${esc(a.observations || 'Sin observaciones')}</div></div>
         <div class="prototype-detail-item"><div class="k">TRATAMIENTOS</div><div class="v">${treatments}</div></div>
         <div class="prototype-detail-item"><div class="k">PRODUCTOS</div><div class="v">${products}</div></div>
+        <div class="prototype-detail-item"><div class="k">DESCUENTO</div><div class="v">${a.descuentoDetalle?.nombre ? esc(a.descuentoDetalle.nombre) + ' · ' : ''}${a.descuentoDetalle?.tipo === 'porcentaje' ? esc(a.descuentoDetalle.valor) + '% · ' : ''}S/ ${Number(a.discount || 0).toFixed(2)}</div></div>
         <div class="prototype-detail-item"><div class="k">TOTAL</div><div class="v">${esc(a.totalText || 'S/ 0.00')}</div></div>
         <div class="prototype-detail-item"><div class="k">PRÓXIMA CITA</div><div class="v">${next}</div></div>
       </div>`;
@@ -941,7 +944,37 @@ function addProduct(){
   products.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
   calcTotal();
 }
-function calcTotal(){const t=treatments.reduce((a,b)=>a+(+b.price||0),0),p=products.reduce((a,b)=>a+(+b.qty||0)*(+b.price||0),0),d=+document.getElementById('discount').value||0,total=Math.max(0,t+p-d);document.getElementById('sumTreat').textContent=`S/ ${t.toFixed(2)}`;document.getElementById('sumProd').textContent=`S/ ${p.toFixed(2)}`;document.getElementById('sumDisc').textContent=`- S/ ${d.toFixed(2)}`;document.getElementById('grandTotal').textContent=`S/ ${total.toFixed(2)}`;renderProducts()}
+function discountDetails(){
+  const mode = document.getElementById('discountMode').value;
+  const promotion = mode.startsWith('promo:') ? promotions.find(p => String(p.id) === mode.slice(6)) : null;
+  const type = promotion ? promotion.tipo : mode;
+  const value = type === 'none' ? 0 : Number(document.getElementById('discount').value);
+  return { tipo: type, valor: value, nombre: promotion?.nombre || '', promocionId: promotion?.id || '' };
+}
+function calcTotal(){
+  const treatmentsTotal = treatments.reduce((sum, item) => sum + (+item.price || 0), 0);
+  const productsTotal = products.reduce((sum, item) => sum + (+item.qty || 0) * (+item.price || 0), 0);
+  const subtotal = Math.round((treatmentsTotal + productsTotal) * 100) / 100;
+  const details = discountDetails();
+  const value = Number.isFinite(details.valor) ? Math.max(0, details.valor) : 0;
+  const rawDiscount = details.tipo === 'porcentaje' ? subtotal * Math.min(value, 100) / 100 : details.tipo === 'monto' ? value : 0;
+  const discount = Math.min(subtotal, Math.round(rawDiscount * 100) / 100);
+  document.getElementById('sumTreat').textContent = `S/ ${treatmentsTotal.toFixed(2)}`;
+  document.getElementById('sumProd').textContent = `S/ ${productsTotal.toFixed(2)}`;
+  document.getElementById('sumDisc').textContent = `- S/ ${discount.toFixed(2)}`;
+  document.getElementById('grandTotal').textContent = `S/ ${(subtotal - discount).toFixed(2)}`;
+  renderProducts();
+  return { subtotal, discount, total: Math.round((subtotal - discount) * 100) / 100 };
+}
+function changeDiscountMode(){
+  const mode = document.getElementById('discountMode').value;
+  const promotion = mode.startsWith('promo:') ? promotions.find(p => String(p.id) === mode.slice(6)) : null;
+  const type = promotion ? promotion.tipo : mode;
+  document.getElementById('discountValueWrap').classList.toggle('hidden', type === 'none');
+  document.getElementById('discountValueLabel').textContent = type === 'porcentaje' ? 'DESCUENTO (%)' : 'DESCUENTO (S/)';
+  document.getElementById('discount').value = promotion ? promotion.valor : 0;
+  calcTotal();
+}
 function setNextMode(m){document.getElementById('dateMode').classList.toggle('active',m==='date');document.getElementById('approxMode').classList.toggle('active',m==='approx');document.getElementById('nextDate').classList.toggle('hidden',m!=='date');document.getElementById('nextApprox').classList.toggle('hidden',m!=='approx')}
 function esc(v){
   return String(v ?? '').replace(/[&<>"']/g, c => ({
@@ -992,6 +1025,8 @@ function resetAppointmentForm(){
 
   const discount=document.getElementById('discount');
   if(discount) discount.value='0';
+  document.getElementById('discountMode').value = 'none';
+  document.getElementById('discountValueWrap').classList.add('hidden');
 
   treatments=[];
   products=[];
@@ -1043,8 +1078,15 @@ async function saveAppointment(){
   const routine=document.getElementById('appointmentRoutine')?.value.trim() || '';
   const observations=document.getElementById('appointmentObservations')?.value.trim() || '';
   const payment=document.getElementById('appointmentPayment')?.value || '';
-  const discount=+document.getElementById('discount')?.value || 0;
-  const totalText=document.getElementById('grandTotal')?.textContent || 'S/ 0.00';
+  const descuentoDetalle = discountDetails();
+  if (!Number.isFinite(descuentoDetalle.valor) || descuentoDetalle.valor < 0 ||
+      (descuentoDetalle.tipo === 'porcentaje' && descuentoDetalle.valor > 100)) {
+    toast('Ingresa un descuento válido.');
+    return;
+  }
+  const calculo = calcTotal();
+  const discount = calculo.discount;
+  const totalText = `S/ ${calculo.total.toFixed(2)}`;
   const nextMode=document.getElementById('dateMode')?.classList.contains('active') ? 'date' : 'approx';
   const nextRecommendation=nextMode==='date'
     ? (document.getElementById('appointmentNextDate')?.value || '')
@@ -1062,6 +1104,8 @@ async function saveAppointment(){
     products: products.map(x=>({...x})),
     payment,
     discount,
+    descuentoDetalle,
+    subtotal: calculo.subtotal,
     totalText,
     nextMode,
     nextRecommendation
@@ -2074,6 +2118,76 @@ function closeConsentModal(){
   document.getElementById('consentModal')?.classList.add('hidden');
 }
 
+async function cargarPromociones() {
+  const resultado = await enviarApi('listarPromociones');
+  promotions = Array.isArray(resultado.promociones) ? resultado.promociones : [];
+  renderPromotions();
+}
+
+function renderPromotions() {
+  const list = document.getElementById('promotionsList');
+  list.innerHTML = promotions.length ? promotions.map(p => `
+    <div class="settings-mini-row"><span>${esc(p.nombre)} · ${p.tipo === 'porcentaje' ? esc(p.valor) + '%' : 'S/ ' + Number(p.valor).toFixed(2)}
+    <small class="muted"> · ${p.activa ? 'Activa' : 'Inactiva'}</small></span>
+    <button type="button" class="btn btn-inline-edit" onclick="openPromotionModal(${esc(JSON.stringify(String(p.id)))})">Editar</button></div>`).join('')
+    : '<div class="empty">No hay promociones registradas.</div>';
+  const select = document.getElementById('discountMode');
+  const previous = select.value;
+  select.innerHTML = '<option value="none">Sin descuento</option><option value="monto">Monto fijo</option><option value="porcentaje">Porcentaje</option>' +
+    promotions.filter(p => p.activa).map(p =>
+      `<option value="promo:${esc(p.id)}">${esc(p.nombre)} · ${p.tipo === 'porcentaje' ? esc(p.valor) + '%' : 'S/ ' + Number(p.valor).toFixed(2)}</option>`).join('');
+  select.value = [...select.options].some(option => option.value === previous) ? previous : 'none';
+  if (select.value !== previous) changeDiscountMode();
+}
+
+function openPromotionModal(id = null) {
+  const promotion = promotions.find(p => String(p.id) === String(id));
+  promotionRequestId = id || 'PR-' + Date.now() + '-' + Math.floor(Math.random() * 1000000);
+  document.getElementById('promotionTitle').textContent = id ? 'Editar promoción' : 'Nueva promoción';
+  document.getElementById('promotionName').value = promotion?.nombre || '';
+  document.getElementById('promotionType').value = promotion?.tipo || 'porcentaje';
+  document.getElementById('promotionValue').value = promotion?.valor ?? '';
+  document.getElementById('promotionStatus').value = promotion?.activa === false ? 'inactive' : 'active';
+  updatePromotionValueLabel();
+  document.getElementById('promotionModal').classList.remove('hidden');
+}
+
+function closePromotionModal() {
+  document.getElementById('promotionModal').classList.add('hidden');
+}
+
+function updatePromotionValueLabel() {
+  document.getElementById('promotionValueLabel').textContent =
+    document.getElementById('promotionType').value === 'porcentaje' ? 'DESCUENTO (%)' : 'DESCUENTO (S/)';
+}
+
+async function savePromotion() {
+  const nombre = document.getElementById('promotionName').value.trim();
+  const tipo = document.getElementById('promotionType').value;
+  const input = document.getElementById('promotionValue').value;
+  const valor = Number(input);
+  if (!nombre || input === '' || !Number.isFinite(valor) || valor < 0 || (tipo === 'porcentaje' && valor > 100)) {
+    toast('Ingresa un nombre y un descuento válido.');
+    return;
+  }
+  const button = document.getElementById('savePromotionButton');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    await enviarApi('guardarPromocion', { promocion: {
+      id: promotionRequestId, nombre, tipo, valor,
+      activa: document.getElementById('promotionStatus').value === 'active'
+    } });
+    await cargarPromociones();
+    closePromotionModal();
+    toast('Promoción guardada correctamente.');
+  } catch (error) {
+    toast(error.message || 'No se pudo guardar la promoción.');
+  } finally {
+    button.disabled = false;
+  }
+}
+
 function saveConsent(){
   const version = String(document.getElementById('consentVersionInput')?.value || '').trim();
   const text = String(document.getElementById('consentTextInput')?.value || '').trim();
@@ -2425,4 +2539,8 @@ cargarEstadosCitaDesdeApi().catch(error => {
 cargarCatalogoServicios().catch(error => {
   console.warn('No se pudo cargar el catálogo de tratamientos y productos:', error);
   toast('No se pudo cargar el catálogo de tratamientos y productos.');
+});
+
+cargarPromociones().catch(error => {
+  console.warn('No se pudieron cargar las promociones:', error);
 });
