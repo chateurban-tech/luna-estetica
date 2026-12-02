@@ -2161,7 +2161,8 @@ async function saveCatalogItem(){
     }
     const item = {
       id: pendingCatalogId,
-      name, price, active
+      name, price, active,
+      isNew: !catalogEditId
     };
     const button = document.querySelector('#catalogItemModal button[onclick="saveCatalogItem()"]');
     if(button?.disabled) return;
