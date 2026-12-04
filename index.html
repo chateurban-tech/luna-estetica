@@ -180,7 +180,7 @@
   <main class="main">
 
     <div id="adminHome" class="admin-page">
-      <div class="admin-top"><div><h2>Buenos días</h2><div class="muted">Jueves, 10 de septiembre</div></div><button class="btn light" onclick="goLanding()">Cerrar sesión</button></div>
+      <div class="admin-top"><div><h2 id="homeGreeting">Bienvenido</h2><div id="homeCurrentDate" class="muted"></div></div><button class="btn light" onclick="goLanding()">Cerrar sesión</button></div>
       <div class="search-panel card">
         <div class="eyebrow">PACIENTES</div>
         <h1>Encuentra a tu paciente</h1>
@@ -208,55 +208,13 @@
         </div>
       </div>
 
-      <div class="agenda-hero">
-        <div class="agenda-summary card">
-          <div class="agenda-summary__kpi"><span>Total citas</span><strong>3</strong></div>
-          <div class="agenda-summary__kpi"><span>Primera cita</span><strong>10:30</strong></div>
-          <div class="agenda-summary__kpi"><span>Última cita</span><strong>16:30</strong></div>
-        </div>
-      </div>
-
       <div class="agenda-main card">
         <div class="agenda-main__head">
-          <div><h3>Atenciones programadas</h3><div class="muted">Jueves, 10 de septiembre</div></div>
-          <button class="btn light" type="button" onclick="showAdmin('agenda')">Ver agenda completa</button>
+          <div><h3>Atenciones programadas</h3><div id="agendaCurrentDate" class="muted"></div></div>
         </div>
-
-        <div class="agenda-table">
-          <div class="agenda-table__row agenda-table__head">
-            <div>Hora</div><div>Paciente</div><div>Servicio</div><div>Especialista</div><div>Estado</div><div>Acción</div>
-          </div>
-
-          <div class="agenda-table__row">
-            <div class="agenda-time">10:30</div>
-            <div><strong>Andrea Ramírez</strong><div class="muted">DNI 74251863</div></div>
-            <div>Hydra Facial</div>
-            <div>Brenda</div>
-            <div><span class="status-pill">En agenda</span></div>
-            <div><button class="btn light" onclick="viewPatient('${p.dni}')">Ver ficha</button></div>
-          </div>
-
-          <div class="agenda-table__row">
-            <div class="agenda-time">12:00</div>
-            <div><strong>Camila Pérez</strong><div class="muted">DNI 70111222</div></div>
-            <div>Limpieza profunda</div>
-            <div>Valeria</div>
-            <div><span class="status-pill">Confirmada</span></div>
-            <div><button class="btn light" onclick="showAdmin('profile')">Ver ficha</button></div>
-          </div>
-
-          <div class="agenda-table__row">
-            <div class="agenda-time">16:30</div>
-            <div><strong>Lucía Torres</strong><div class="muted">DNI 70555111</div></div>
-            <div>Peeling facial</div>
-            <div>Brenda</div>
-            <div><span class="status-pill">Pendiente</span></div>
-            <div><button class="btn light" onclick="showAdmin('profile')">Ver ficha</button></div>
-          </div>
-        </div>
+        <div class="empty">La agenda todavía no está conectada a las citas registradas.</div>
       </div>
     </div>
-
     <div id="settings" class="admin-page hidden">
       <div class="admin-top">
         <div>
@@ -383,7 +341,7 @@
       <div class="patient-header card">
         <div class="avatar" id="profileAvatar">AR</div>
         <div><h1 id="profileFullName" style="margin:0 0 8px">Andrea Ramírez</h1><div id="profileMeta" class="muted">DNI 74251863 &nbsp;·&nbsp; 987 654 321 &nbsp;·&nbsp; Edad: 30 años</div></div>
-        <div><div class="eyebrow">ÚLTIMA ATENCIÓN</div><strong id="profileLastAttention">10 sep 2026 · 10:20</strong><div class="eyebrow" style="margin-top:16px">PACIENTE</div><strong id="profilePatientCode">PAC-000128</strong></div>
+        <div><div class="eyebrow">ÚLTIMA ATENCIÓN</div><strong id="profileLastAttention">Sin atenciones</strong><div class="eyebrow" style="margin-top:16px">PACIENTE</div><strong id="profilePatientCode">PAC-000128</strong></div>
       </div>
       <div class="tabs">
         <button class="active" onclick="tab('summary',this)">Resumen</button>
@@ -397,7 +355,7 @@
           <div class="panel card"><h3>Datos personales</h3><div class="info-grid">
             <div><div class="k">NOMBRE</div><div class="v" id="profileName">Andrea</div></div><div><div class="k">APELLIDO</div><div class="v" id="profileLastName">Ramírez</div></div>
             <div><div class="k">DNI</div><div class="v" id="profileDni">74251863</div></div><div><div class="k">CELULAR</div><div class="v" id="profileCell">987 654 321</div></div>
-            <div><div class="k">NACIMIENTO</div><div class="v" id="profileBirthDate">14 may 1996</div></div><div><div class="k">EDAD</div><div class="v" id="profileAge">30 años</div></div><div><div class="k">DISTRITO</div><div class="v" id="profileDistrict">Miraflores</div></div>
+            <div><div class="k">NACIMIENTO</div><div class="v" id="profileBirthDate">No indicada</div></div><div><div class="k">EDAD</div><div class="v" id="profileAge">30 años</div></div><div><div class="k">DISTRITO</div><div class="v" id="profileDistrict">Miraflores</div></div>
             <div><div class="k">OCUPACIÓN</div><div class="v" id="profileOccupation">Diseñadora</div></div><div><div class="k">SEDE</div><div class="v" id="profileBranch">Sede 1</div></div>
           </div></div>
           <div class="panel card">
@@ -430,50 +388,14 @@
             </div>
           </div>
         </div>
-        <div class="evolution" id="profileEvolution">
-          <div class="panel card"><h3>Evolución reciente</h3><p class="muted">Diagnósticos registrados por atención</p>
-            <div class="timeline-item"><div class="eyebrow">10 SEP 2026</div><div class="chips" style="margin-top:10px"><span class="chip">Piel mixta</span><span class="chip">Manchas</span></div></div>
-            <div class="timeline-item"><div class="eyebrow">15 JUN 2026</div><div class="chips" style="margin-top:10px"><span class="chip">Piel acneica</span><span class="chip">Poros abiertos</span></div></div>
-            <div class="timeline-item"><div class="eyebrow">08 MAR 2026</div><div class="chips" style="margin-top:10px"><span class="chip">Piel sensible</span></div></div>
-          </div>
-          <div class="panel card"><h3>Últimas atenciones</h3>
-            <div class="timeline-item"><strong>Hydra Facial</strong><div class="muted">10 sep · S/128</div></div>
-            <div class="timeline-item"><strong>Limpieza profunda</strong><div class="muted">15 jun · S/95</div></div>
-            <div class="timeline-item"><strong>Peeling facial</strong><div class="muted">08 mar · S/110</div></div>
-          </div>
-        </div>
+        <div class="evolution" id="profileEvolution"></div>
       </div>
-
-      <div id="diagnosis" class="tab-pane"><div id="profileDiagnosisContent">
-        <div class="panel card"><h3>Histórico de diagnósticos</h3><p class="muted">Cada diagnóstico permanece asociado a su atención.</p>
-          <div class="timeline-item"><strong>10 septiembre 2026</strong><div class="chips" style="margin-top:10px"><span class="chip">Piel mixta</span><span class="chip">Manchas</span></div></div>
-          <div class="timeline-item"><strong>15 junio 2026</strong><div class="chips" style="margin-top:10px"><span class="chip">Piel acneica</span><span class="chip">Poros abiertos</span></div></div>
-        </div></div>
-      </div>
-
-      <div id="recommendations" class="tab-pane"><div id="profileRecommendationsContent">
-        <div class="panel card"><h3>Recomendaciones</h3>
-          <div class="timeline-item"><div class="eyebrow">10 SEP 2026</div><strong>Rutina AM/PM</strong><p>Limpiador suave, sérum hidratante, protector solar FPS 50 y evitar exfoliantes por 48 horas.</p></div>
-          <div class="timeline-item"><div class="eyebrow">15 JUN 2026</div><strong>Cuidado de poros</strong><p>Niacinamida por las noches, hidratación y protector solar.</p></div>
-        </div></div>
-      </div>
-
-      <div id="history" class="tab-pane"><div id="profileHistoryContent">
-        <div class="panel card">
-          <div class="history-row head"><div>FECHA</div><div>TRATAMIENTO</div><div>ESPECIALISTA</div><div>MONTO</div><div>DETALLE</div></div>
-          <div class="history-row"><div>10 sep 2026</div><div><strong>Hydra Facial</strong></div><div>Brenda</div><div>S/128</div><button class="btn light" type="button" onclick="showAppointmentDetail(1001)">Ver</button></div>
-          <div class="history-row"><div>15 jun 2026</div><div><strong>Limpieza profunda</strong></div><div>Valeria</div><div>S/95</div><button class="btn light" type="button" onclick="showAppointmentDetail(1002)">Ver</button></div>
-          <div class="history-row"><div>08 mar 2026</div><div><strong>Peeling facial</strong></div><div>Brenda</div><div>S/110</div><button class="btn light" type="button" onclick="showAppointmentDetail(1003)">Ver</button></div>
-          <div class="mobile-history">
-            <div class="card" style="padding:18px"><div class="eyebrow">10 SEP 2026</div><h3>Hydra Facial</h3><div class="muted">Brenda · Total S/128</div><button class="btn light" type="button" style="margin-top:12px" onclick="showAppointmentDetail(1001)">Ver detalle</button></div>
-            <div class="card" style="padding:18px"><div class="eyebrow">15 JUN 2026</div><h3>Limpieza profunda</h3><div class="muted">Valeria · Total S/95</div><button class="btn light" type="button" style="margin-top:12px" onclick="showAppointmentDetail(1002)">Ver detalle</button></div>
-          </div>
-        </div></div>
-      </div>
+      <div id="diagnosis" class="tab-pane"><div id="profileDiagnosisContent"></div></div>
+      <div id="recommendations" class="tab-pane"><div id="profileRecommendationsContent"></div></div>
+      <div id="history" class="tab-pane"><div id="profileHistoryContent"></div></div>
     </div>
-
     <div id="appointment" class="admin-page hidden">
-      <div class="admin-top"><div><div class="muted" style="font-size:12px">Andrea Ramírez / Nueva atención</div><h2 style="margin-top:5px">Nueva atención</h2></div><button class="btn light" onclick="showAdmin('profile')">Cancelar</button></div>
+      <div class="admin-top"><div><div class="muted" style="font-size:12px">Nueva atención</div><h2 style="margin-top:5px">Nueva atención</h2></div><button class="btn light" onclick="showAdmin('profile')">Cancelar</button></div>
       <div class="appointment-layout">
         <div>
           <div class="form-card card">
@@ -627,7 +549,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261201-6" defer></script>
+<script src="luna_estetica.js?v=20261203-2" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
@@ -757,3 +679,27 @@
       <div>
         <label>TEXTO DE CONSENTIMIENTO</label>
         <textarea id="consentTextInput" rows="6" placeholder="Escribe el texto de consentimiento"></textarea>
+      </div>
+    </div>
+    <div class="catalog-modal__actions">
+      <button class="btn light" onclick="closeConsentModal()">Cancelar</button>
+      <button class="btn dark" onclick="saveConsent()">Guardar</button>
+    </div>
+  </div>
+</div>
+
+<div id="promotionModal" class="catalog-modal hidden">
+  <div class="catalog-modal__backdrop" onclick="closePromotionModal()"></div>
+  <div class="catalog-modal__card" role="dialog" aria-modal="true" aria-labelledby="promotionTitle">
+    <div class="catalog-modal__header"><div><div class="eyebrow">CONFIGURACIÓN</div><h3 id="promotionTitle">Nueva promoción</h3></div><button type="button" class="catalog-modal__close" onclick="closePromotionModal()" aria-label="Cerrar">×</button></div>
+    <div class="catalog-modal__body">
+      <div><label for="promotionName">NOMBRE</label><input id="promotionName" type="text"></div>
+      <div><label for="promotionType">TIPO</label><select id="promotionType" onchange="updatePromotionValueLabel()"><option value="porcentaje">Porcentaje</option><option value="monto">Monto fijo</option></select></div>
+      <div><label id="promotionValueLabel" for="promotionValue">DESCUENTO (%)</label><input id="promotionValue" type="number" min="0" step="0.01"></div>
+      <div><label for="promotionStatus">ESTADO</label><select id="promotionStatus"><option value="active">Activo</option><option value="inactive">Inactivo</option></select></div>
+    </div>
+    <div class="catalog-modal__actions"><button type="button" class="btn light" onclick="closePromotionModal()">Cancelar</button><button type="button" id="savePromotionButton" class="btn dark" onclick="savePromotion()">Guardar</button></div>
+  </div>
+</div>
+</body>
+</html>
