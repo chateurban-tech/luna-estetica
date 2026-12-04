@@ -69,18 +69,39 @@ async function enviarApi(accion, datos = {}) {
   }
 }
 
+function componentesFechaLima(fecha = new Date()) {
+  const partes = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/Lima', year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', hourCycle: 'h23'
+  }).formatToParts(fecha);
+  return Object.fromEntries(partes.map(parte => [parte.type, parte.value]));
+}
+
+function hoyEnLima() {
+  const partes = componentesFechaLima();
+  return new Date(Number(partes.year), Number(partes.month) - 1, Number(partes.day));
+}
+
+function fechaCalendarioValida(anio, mes, dia) {
+  const fecha = new Date(anio, mes - 1, dia);
+  return fecha.getFullYear() === anio && fecha.getMonth() === mes - 1 && fecha.getDate() === dia;
+}
+
 function normalizarFechaApi(valor) {
   if (!valor) return '';
 
   const texto = String(valor);
 
-  // Apps Script serializa las fechas como ISO.
-  // Para la UI solo necesitamos AAAA-MM-DD.
-  if (texto.includes('T')) {
-    return texto.split('T')[0];
+  if (/^\d{4}-\d{2}-\d{2}$/.test(texto)) {
+    return texto;
   }
-
-  return texto.slice(0, 10);
+  if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?$/.test(texto)) {
+    return texto.slice(0, 10);
+  }
+  const fecha = new Date(texto);
+  if (Number.isNaN(fecha.getTime())) return '';
+  const partes = componentesFechaLima(fecha);
+  return `${partes.year}-${partes.month}-${partes.day}`;
 }
 
 
@@ -94,7 +115,8 @@ function calcularEdadDesdeIso(fechaIso) {
   }
 
   const [anio, mes, dia] = partes;
-  const hoy = new Date();
+  if (!fechaCalendarioValida(anio, mes, dia)) return '';
+  const hoy = hoyEnLima();
 
   let edad = hoy.getFullYear() - anio;
 
@@ -125,6 +147,7 @@ function formatearCelularUI(valor) {
 function mapearPacienteApi(item) {
   const fechaNacimiento =
     normalizarFechaApi(item.fechaNacimiento);
+  const atenciones = ordenarAtenciones(item.atenciones);
 
   return {
     idPaciente:
@@ -149,7 +172,7 @@ function mapearPacienteApi(item) {
       calcularEdadDesdeIso(fechaNacimiento),
 
     last:
-      item.atenciones?.length ? (item.atenciones[0].date ? formatDisplayDateShort(item.atenciones[0].date) : 'Atención registrada') : 'Sin atenciones',
+      atenciones.length ? (atenciones[0].date ? formatDisplayDateShort(atenciones[0].date) : 'Atención registrada') : 'Sin atenciones',
 
     birthDate:
       fechaNacimiento,
@@ -192,10 +215,10 @@ function mapearPacienteApi(item) {
       String(item.estado || '').trim(),
 
     hasAttention:
-      Array.isArray(item.atenciones) && item.atenciones.length > 0,
+      atenciones.length > 0,
 
     appointments:
-      Array.isArray(item.atenciones) ? item.atenciones : []
+      atenciones
   };
 }
 
@@ -378,7 +401,34 @@ function closeMobileMore(){
   document.body.style.overflow='';
 }
 
+let fechaActualMostrada = '';
+
+function actualizarFechaActual() {
+  const ahora = new Date();
+  const fecha = new Intl.DateTimeFormat('es-PE', {
+    timeZone: 'America/Lima', weekday: 'long', day: 'numeric', month: 'long'
+  }).format(ahora);
+  const fechaVisible = fecha.charAt(0).toLocaleUpperCase('es-PE') + fecha.slice(1);
+  const hora = Number(componentesFechaLima(ahora).hour);
+  const saludo = hora >= 5 && hora < 12 ? 'Buenos días' :
+    hora >= 12 && hora < 19 ? 'Buenas tardes' : 'Buenas noches';
+  document.getElementById('homeGreeting').textContent = saludo;
+  document.getElementById('homeCurrentDate').textContent = fechaVisible;
+  document.getElementById('agendaCurrentDate').textContent = fechaVisible;
+  const partes = componentesFechaLima(ahora);
+  const fechaActual = `${partes.year}-${partes.month}-${partes.day}`;
+  if (fechaActualMostrada && fechaActualMostrada !== fechaActual) {
+    if (fechaActualMostrada.slice(0, 4) !== partes.year) actualizarAniosNacimiento();
+    patients.forEach(p => { p.age = calcularEdadDesdeIso(p.birthDate); });
+    refreshPatientLists();
+    if (!document.getElementById('profile').classList.contains('hidden')) renderSelectedPatientProfile();
+  }
+  fechaActualMostrada = fechaActual;
+}
+
 function showAdmin(page='home'){
+ actualizarFechaActual();
+ if(page === 'profile' && !patients.some(p => String(p.dni) === String(selectedPatientDni))) page = 'home';
  closeTabletMenu();
  hideAll();
  document.getElementById('admin').classList.remove('hidden');
@@ -442,8 +492,9 @@ async function patientNext(){
       return;
     }
 
+    if(!fechaCalendarioValida(+birthYear, +birthMonth, +birthDay)){toast('Ingresa una fecha de nacimiento válida.');return}
     const birth = new Date(+birthYear, +birthMonth - 1, +birthDay);
-    const today = new Date();
+    const today = hoyEnLima();
     let age = today.getFullYear() - birth.getFullYear();
     const beforeBirthday = (today.getMonth() < birth.getMonth()) ||
       (today.getMonth() === birth.getMonth() && today.getDate() < birth.getDate());
@@ -583,10 +634,20 @@ function viewPatient(dni){
   showAdmin('profile');
 }
 
+function ordenarAtenciones(atenciones) {
+  return Array.isArray(atenciones) ? [...atenciones].sort((a, b) => {
+    const fechaA = /^\d{4}-\d{2}-\d{2}$/.test(a.date || '') ? a.date : '';
+    const fechaB = /^\d{4}-\d{2}-\d{2}$/.test(b.date || '') ? b.date : '';
+    return fechaB.localeCompare(fechaA);
+  }) : [];
+}
+
 function formatBirthDate(iso){
   if(!iso) return 'No indicada';
-  const [y,m,d] = iso.split('-').map(Number);
-  if(!y || !m || !d) return iso;
+  const partes = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso));
+  if(!partes) return 'Fecha no válida';
+  const [y,m,d] = partes.slice(1).map(Number);
+  if(!fechaCalendarioValida(y,m,d)) return 'Fecha no válida';
   const months = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
   return `${String(d).padStart(2,'0')} ${months[m-1]} ${y}`;
 }
@@ -642,7 +703,7 @@ function renderSelectedPatientProfile(){
 
   if(appts.length){
     renderPatientAppointments(p, appts, evolution, diagnosisContent, recommendationsContent, historyContent);
-  }else if(!p.hasAttention){
+  }else{
     if(evolution) evolution.innerHTML = `
       <div class="panel card">
         <h3>Historial de atenciones</h3>
@@ -651,16 +712,6 @@ function renderSelectedPatientProfile(){
     if(diagnosisContent) diagnosisContent.innerHTML = `<div class="panel card"><h3>Histórico de diagnósticos</h3><div class="empty">Sin diagnósticos registrados.</div></div>`;
     if(recommendationsContent) recommendationsContent.innerHTML = `<div class="panel card"><h3>Recomendaciones</h3><div class="empty">Sin recomendaciones registradas.</div></div>`;
     if(historyContent) historyContent.innerHTML = `<div class="panel card"><h3>Historial</h3><div class="empty">Sin atenciones registradas.</div></div>`;
-  }else{
-    if(evolution && !evolution.dataset.defaultHtml) evolution.dataset.defaultHtml = evolution.innerHTML;
-    if(diagnosisContent && !diagnosisContent.dataset.defaultHtml) diagnosisContent.dataset.defaultHtml = diagnosisContent.innerHTML;
-    if(recommendationsContent && !recommendationsContent.dataset.defaultHtml) recommendationsContent.dataset.defaultHtml = recommendationsContent.innerHTML;
-    if(historyContent && !historyContent.dataset.defaultHtml) historyContent.dataset.defaultHtml = historyContent.innerHTML;
-
-    if(evolution?.dataset.defaultHtml) evolution.innerHTML = evolution.dataset.defaultHtml;
-    if(diagnosisContent?.dataset.defaultHtml) diagnosisContent.innerHTML = diagnosisContent.dataset.defaultHtml;
-    if(recommendationsContent?.dataset.defaultHtml) recommendationsContent.innerHTML = recommendationsContent.dataset.defaultHtml;
-    if(historyContent?.dataset.defaultHtml) historyContent.innerHTML = historyContent.dataset.defaultHtml;
   }
 }
 
@@ -753,16 +804,6 @@ function showAppointmentDetail(id){
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   let a=p?.appointments?.find(x=>String(x.id)===String(id));
 
-  // Fallback para registros demo estáticos.
-  if(!a){
-    const fallback={
-      1001:{id:1001,date:'2026-09-10',branch:'Sede 1',specialist:'Brenda Ramírez',diagnoses:['Piel mixta','Manchas'],routine:'Limpiador suave, sérum hidratante y protector solar FPS 50.',observations:'Buena tolerancia al procedimiento.',treatments:[{name:'Hydra Facial',price:79}],products:[{name:'Sérum hidratante',qty:1,price:49}],payment:'Yape',discount:0,totalText:'S/ 128.00'},
-      1002:{id:1002,date:'2026-06-15',branch:'Sede 1',specialist:'Valeria Torres',diagnoses:['Piel acneica','Poros abiertos'],routine:'Niacinamida por las noches, hidratación y protector solar.',observations:'',treatments:[{name:'Limpieza profunda',price:95}],products:[],payment:'Tarjeta',discount:0,totalText:'S/ 95.00'},
-      1003:{id:1003,date:'2026-03-08',branch:'Sede 1',specialist:'Brenda Ramírez',diagnoses:['Piel sensible'],routine:'Hidratación y protector solar.',observations:'',treatments:[{name:'Peeling facial',price:110}],products:[],payment:'Efectivo',discount:0,totalText:'S/ 110.00'}
-    };
-    a=fallback[id];
-  }
-
   if(!a){
     toast('No se encontró el detalle de esta atención.');
     return;
@@ -771,7 +812,9 @@ function showAppointmentDetail(id){
   const treatments=(a.treatments||[]).map(t=>`${esc(t.name)}${t.price!=null ? ` · S/ ${Number(t.price).toFixed(2)}` : ''}`).join('<br>') || 'Sin tratamientos';
   const products=(a.products||[]).map(x=>`${esc(x.name)}${x.qty ? ` x${x.qty}` : ''}`).join('<br>') || 'Sin productos';
   const diagnoses=(a.diagnoses||[]).map(esc).join(', ') || 'Sin diagnósticos';
-  const next=a.nextRecommendation ? esc(a.nextRecommendation) : 'No registrada';
+  const next=a.nextRecommendation
+    ? esc(a.nextMode === 'date' ? formatBirthDate(a.nextRecommendation) : a.nextRecommendation)
+    : 'No registrada';
 
   const content=document.getElementById('appointmentDetailContent');
   if(content){
@@ -994,7 +1037,7 @@ function resetAppointmentForm(){
   pendingAppointment = null;
   const appointmentDate = document.getElementById('appointmentDate');
   if (appointmentDate) {
-    const today = new Date();
+    const today = hoyEnLima();
     const year = today.getFullYear();
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const day = String(today.getDate()).padStart(2, '0');
@@ -1125,8 +1168,9 @@ async function saveAppointment(){
   pendingAppointment = null;
   if(!Array.isArray(p.appointments)) p.appointments=[];
   p.appointments.unshift(appointment);
+  p.appointments = ordenarAtenciones(p.appointments);
   p.hasAttention=true;
-  p.last=date ? formatDisplayDateShort(date) : 'Atención registrada';
+  p.last=p.appointments[0].date ? formatDisplayDateShort(p.appointments[0].date) : 'Atención registrada';
 
   refreshPatientLists();
   renderSelectedPatientProfile();
@@ -1137,12 +1181,21 @@ async function saveAppointment(){
 
 function formatDisplayDateShort(iso){
   if(!iso) return '';
-  const [y,m,d]=iso.split('-').map(Number);
-  const months=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  return `${String(d).padStart(2,'0')} ${months[m-1]} ${y}`;
+  return formatBirthDate(iso);
 }
 
 const monthNames=['Mes','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+function actualizarAniosNacimiento(){
+  const year = document.getElementById('birthYear');
+  if (!year) return;
+  const selected = year.value;
+  const maxYear = hoyEnLima().getFullYear() - 18;
+  let options = '<option value="">Año</option>';
+  for (let y = maxYear; y >= 1940; y--) options += `<option value="${y}">${y}</option>`;
+  year.innerHTML = options;
+  if (selected) year.value = selected;
+}
+
 function fillBirthSelectors(){
   const day=document.getElementById('birthDay');
   const month=document.getElementById('birthMonth');
@@ -1152,14 +1205,7 @@ function fillBirthSelectors(){
   day.innerHTML = '<option value="">Día</option>' + Array.from({length:31},(_,i)=>`<option value="${i+1}">${String(i+1).padStart(2,'0')}</option>`).join('');
   month.innerHTML = monthNames.map((m,i)=> i===0 ? '<option value="">Mes</option>' : `<option value="${i}">${m}</option>`).join('');
 
-  const currentYear = new Date().getFullYear();
-  const maxYear = currentYear - 18;
-  const minYear = 1940;
-  let yearOptions = '<option value="">Año</option>';
-  for(let y=maxYear; y>=minYear; y--){
-    yearOptions += `<option value="${y}">${y}</option>`;
-  }
-  year.innerHTML = yearOptions;
+  actualizarAniosNacimiento();
 
   day.value = '';
   month.value = '';
@@ -1178,7 +1224,8 @@ function updateAgeFromBirth(){
     ageField.value = '';
     return;
   }
-  const today = new Date();
+  if(!fechaCalendarioValida(y, m, d)){ ageField.value = ''; return; }
+  const today = hoyEnLima();
   let age = today.getFullYear() - y;
   const hasHadBirthday = (today.getMonth()+1 > m) || ((today.getMonth()+1 === m) && (today.getDate() >= d));
   if(!hasHadBirthday) age--;
@@ -1203,7 +1250,7 @@ function showSettingsTab(tab, el){
 
 
 function getUpcomingBirthdays(list){
-  const today = new Date();
+  const today = hoyEnLima();
   return list.map(p => {
     const birth = new Date(p.birthDate + 'T00:00:00');
     const nextBirthday = new Date(today.getFullYear(), birth.getMonth(), birth.getDate());
@@ -2497,50 +2544,3 @@ renderTreatmentsSettings();
 renderProductsSettings();
 renderAttentionDiagnostics();
 renderAttentionCatalogs();
-renderGeneralSettings();
-showAdmin('home');
-goLanding();
-
-cargarEspecialistasDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar los especialistas:',
-    error
-  );
-});
-
-cargarPacientesDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar los pacientes:',
-    error
-  );
-});
-
-cargarSedesDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar las sedes:',
-    error
-  );
-});
-
-cargarMediosPagoDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar los medios de pago:',
-    error
-  );
-});
-
-cargarEstadosCitaDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar los estados de cita:',
-    error
-  );
-});
-
-cargarCatalogoServicios().catch(error => {
-  console.warn('No se pudo cargar el catálogo de tratamientos y productos:', error);
-  toast('No se pudo cargar el catálogo de tratamientos y productos.');
-});
-
-cargarPromociones().catch(error => {
-  console.warn('No se pudieron cargar las promociones:', error);
-});
