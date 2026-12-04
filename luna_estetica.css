@@ -3258,11 +3258,12 @@ textarea,
   color:#171715 !important;
 }
 
-#landing .landing-instruction{
-  margin:0;
+#landing .landing-card > .landing-instruction{
+  width:min(520px,100%);
+  margin:0 auto;
   color:#e2d8ca;
   font-size:15px;
-  text-align:center;
+  text-align:center !important;
 }
 #landing .landing-branch-grid{
   margin-top:16px;
