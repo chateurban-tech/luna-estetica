@@ -2544,3 +2544,55 @@ renderTreatmentsSettings();
 renderProductsSettings();
 renderAttentionDiagnostics();
 renderAttentionCatalogs();
+renderGeneralSettings();
+showAdmin('home');
+goLanding();
+
+setInterval(actualizarFechaActual, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) actualizarFechaActual();
+});
+
+cargarEspecialistasDesdeApi().catch(error => {
+  console.warn(
+    'No se pudieron precargar los especialistas:',
+    error
+  );
+});
+
+cargarPacientesDesdeApi().catch(error => {
+  console.warn(
+    'No se pudieron precargar los pacientes:',
+    error
+  );
+});
+
+cargarSedesDesdeApi().catch(error => {
+  console.warn(
+    'No se pudieron precargar las sedes:',
+    error
+  );
+});
+
+cargarMediosPagoDesdeApi().catch(error => {
+  console.warn(
+    'No se pudieron precargar los medios de pago:',
+    error
+  );
+});
+
+cargarEstadosCitaDesdeApi().catch(error => {
+  console.warn(
+    'No se pudieron precargar los estados de cita:',
+    error
+  );
+});
+
+cargarCatalogoServicios().catch(error => {
+  console.warn('No se pudo cargar el catálogo de tratamientos y productos:', error);
+  toast('No se pudo cargar el catálogo de tratamientos y productos.');
+});
+
+cargarPromociones().catch(error => {
+  console.warn('No se pudieron cargar las promociones:', error);
+});
