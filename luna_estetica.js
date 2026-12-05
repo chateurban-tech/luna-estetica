@@ -1,4 +1,5 @@
 let patients = [];
+let patientsDataVersion = 0;
 let promotions = [];
 let promotionRequestId = null;
 let patientsLoaded = false;
@@ -153,6 +154,21 @@ function mapearPacienteApi(item) {
     idPaciente:
       String(item.idPaciente || '').trim(),
 
+    revisionEdicion:
+      String(item.revisionEdicion || ''),
+
+    datosEditables: {
+      nombre: String(item.nombre || '').trim(),
+      apellido: String(item.apellido || '').trim(),
+      dni: String(item.dni || '').trim(),
+      celular: String(item.celular || '').trim(),
+      distrito: String(item.distrito || '').trim(),
+      ocupacion: String(item.ocupacion || '').trim(),
+      sede: String(item.sede || '').trim(),
+      comoNosConocio: String(item.comoNosConocio || '').trim(),
+      alergiasEnfermedades: String(item.alergiasEnfermedades || '').trim()
+    },
+
     name:
       `${item.nombre || ''} ${item.apellido || ''}`.trim(),
 
@@ -233,7 +249,9 @@ async function cargarPacientesDesdeApi({ force = false } = {}) {
   }
 
   patientsLoadingPromise = (async () => {
+    const version = patientsDataVersion;
     const resultado = await enviarApi('listarPacientes');
+    if (version !== patientsDataVersion) return patients;
 
     const registros = Array.isArray(resultado?.pacientes)
       ? resultado.pacientes
@@ -618,12 +636,11 @@ refs.forEach(r=>{
 let selectedPatientDni = '';
 
 function patientHtml(p){
-  const safeDni = String(p.dni).replace(/'/g,"");
   return `<div class="patient-row card">
-    <div class="avatar">${(p.name||'?')[0]}</div>
-    <div><strong>${p.name}</strong><div class="meta">DNI ${p.dni} &nbsp;·&nbsp; ${p.cell} &nbsp;·&nbsp; ${p.age}</div></div>
-    <div><div class="eyebrow">ÚLTIMA ATENCIÓN</div><strong>${p.last}</strong></div>
-    <button class="btn light" type="button" onclick="viewPatient('${safeDni}')">Ver ficha</button>
+    <div class="avatar">${esc((p.name||'?')[0])}</div>
+    <div><strong>${esc(p.name)}</strong><div class="meta">DNI ${esc(p.dni)} &nbsp;·&nbsp; ${esc(p.cell)} &nbsp;·&nbsp; ${esc(p.age)}</div></div>
+    <div><div class="eyebrow">ÚLTIMA ATENCIÓN</div><strong>${esc(p.last)}</strong></div>
+    <button class="btn light" type="button" onclick="viewPatient(${esc(JSON.stringify(String(p.dni)))})">Ver ficha</button>
   </div>`;
 }
 
@@ -849,15 +866,16 @@ function openPatientEditModal(){
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   if(!p){toast('No se encontró al paciente.');return}
 
-  document.getElementById('editPatientFirstName').value=p.firstName || '';
-  document.getElementById('editPatientLastName').value=p.lastName || '';
-  document.getElementById('editPatientDni').value=p.dni || '';
-  document.getElementById('editPatientCell').value=String(p.cell || '').replace(/\D/g,'');
-  document.getElementById('editPatientDistrict').value=p.district || '';
-  document.getElementById('editPatientOccupation').value=p.occupation || '';
-  document.getElementById('editPatientBranch').value=p.branch || '';
-  document.getElementById('editPatientReferral').value=p.referral || '';
-  document.getElementById('editPatientAllergy').value=p.allergy || '';
+  const datos = p.datosEditables;
+  document.getElementById('editPatientFirstName').value=datos.nombre;
+  document.getElementById('editPatientLastName').value=datos.apellido;
+  document.getElementById('editPatientDni').value=datos.dni;
+  document.getElementById('editPatientCell').value=datos.celular;
+  document.getElementById('editPatientDistrict').value=datos.distrito;
+  document.getElementById('editPatientOccupation').value=datos.ocupacion;
+  document.getElementById('editPatientBranch').value=datos.sede;
+  document.getElementById('editPatientReferral').value=datos.comoNosConocio;
+  document.getElementById('editPatientAllergy').value=datos.alergiasEnfermedades;
 
   document.getElementById('patientEditModal')?.classList.remove('hidden');
   document.body.style.overflow='hidden';
@@ -868,9 +886,10 @@ function closePatientEditModal(){
   document.body.style.overflow='';
 }
 
-function savePatientEdit(){
+async function savePatientEdit(){
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   if(!p){toast('No se encontró al paciente.');return}
+  if(!p.revisionEdicion){toast('Actualiza el servidor y recarga la página antes de editar.');return}
 
   const firstName=document.getElementById('editPatientFirstName').value.trim();
   const lastName=document.getElementById('editPatientLastName').value.trim();
@@ -879,27 +898,55 @@ function savePatientEdit(){
 
   if(!firstName || !lastName){toast('Completa nombre y apellido.');return}
   if(dni.length!==8){toast('El DNI debe tener 8 dígitos.');return}
-  if(cell.length!==9){toast('El celular debe tener 9 dígitos.');return}
+  if(cell.length!==9 || !cell.startsWith('9')){toast('El celular debe tener 9 dígitos y comenzar con 9.');return}
 
   const duplicate=patients.find(x=>x!==p && String(x.dni)===dni);
   if(duplicate){toast('Ya existe otro paciente con ese DNI.');return}
 
-  p.firstName=firstName;
-  p.lastName=lastName;
-  p.name=`${firstName} ${lastName}`;
-  p.dni=dni;
-  p.cell=`${cell.slice(0,3)} ${cell.slice(3,6)} ${cell.slice(6)}`;
-  p.district=document.getElementById('editPatientDistrict').value.trim() || 'No indicado';
-  p.occupation=document.getElementById('editPatientOccupation').value.trim() || 'No indicado';
-  p.branch=document.getElementById('editPatientBranch').value.trim() || 'No indicada';
-  p.referral=document.getElementById('editPatientReferral').value.trim() || 'No indicado';
-  p.allergy=document.getElementById('editPatientAllergy').value.trim() || 'Sin información registrada.';
-
-  selectedPatientDni=dni;
-  refreshPatientLists();
-  renderSelectedPatientProfile();
-  closePatientEditModal();
-  toast('Datos del paciente actualizados.');
+  const dniAnterior = String(p.dni);
+  const datos = {
+    idPaciente: p.idPaciente, revisionEdicion: p.revisionEdicion,
+    nombre: firstName, apellido: lastName, dni, celular: cell,
+    distrito: document.getElementById('editPatientDistrict').value.trim(),
+    ocupacion: document.getElementById('editPatientOccupation').value.trim(),
+    sede: document.getElementById('editPatientBranch').value.trim(),
+    comoNosConocio: document.getElementById('editPatientReferral').value.trim(),
+    alergiasEnfermedades: document.getElementById('editPatientAllergy').value.trim()
+  };
+  const button = document.getElementById('savePatientEditButton');
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    const resultado = await enviarApi('actualizarPaciente', { paciente: datos });
+    patientsDataVersion++;
+    const actualizado = patients.find(item => item.idPaciente === p.idPaciente);
+    if (actualizado) {
+      actualizado.revisionEdicion = resultado.revisionEdicion;
+      actualizado.datosEditables = datos;
+      actualizado.firstName = firstName;
+      actualizado.lastName = lastName;
+      actualizado.name = `${firstName} ${lastName}`;
+      actualizado.dni = dni;
+      actualizado.cell = formatearCelularUI(cell);
+      actualizado.district = datos.distrito || 'No indicado';
+      actualizado.occupation = datos.ocupacion || 'No indicado';
+      actualizado.branch = datos.sede || 'No indicada';
+      actualizado.referral = datos.comoNosConocio || 'No indicado';
+      actualizado.allergy = datos.alergiasEnfermedades || 'Sin información registrada.';
+    }
+    const mismaFicha = String(selectedPatientDni) === dniAnterior;
+    if (mismaFicha) selectedPatientDni = dni;
+    refreshPatientLists();
+    if (mismaFicha) {
+      renderSelectedPatientProfile();
+      closePatientEditModal();
+    }
+    toast('Datos del paciente actualizados.');
+  } catch(error) {
+    toast(error.message || 'No se pudieron guardar los cambios.');
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function openAllPatientsModal(){
@@ -1287,11 +1334,11 @@ function renderUpcomingBirthdays(){
           </div>
           <div class="birthday-badge">${badge}</div>
         </div>
-        <div class="birthday-name">${p.name}</div>
+        <div class="birthday-name">${esc(p.name)}</div>
         <div class="muted">Cumplirá ${p.turning} años</div>
         <div class="birthday-meta">
-          <div>DNI ${p.dni}</div>
-          <div>${p.cell}</div>
+          <div>DNI ${esc(p.dni)}</div>
+          <div>${esc(p.cell)}</div>
         </div>
         <div class="birthday-actions">
           <button class="btn light" type="button" onclick="viewPatient('${String(p.dni).replace(/'/g,"")}')">Ver ficha</button>
