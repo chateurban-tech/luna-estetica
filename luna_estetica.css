@@ -2319,6 +2319,27 @@ textarea,
   line-height:1.45;
   overflow-wrap:anywhere;
 }
+
+/* Ficha del paciente: datos e historial en una sola vista. */
+#profile .patient-profile-heading{margin:32px 0 24px;line-height:1.6}
+#profile .patient-profile-heading h1{margin:0 0 4px;line-height:1.15}
+#profile #summary{padding-top:0}
+#profile .summary-grid{align-items:stretch}
+#profile .info-grid,#profile .relevant-info-grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:20px}
+#profile .info-grid>div,#profile .relevant-info-item{display:grid;grid-template-columns:minmax(120px, 42%) minmax(0,1fr);gap:12px;align-items:baseline;min-width:0}
+#profile .info-grid .k,#profile .relevant-info-item .k{font-size:13px;line-height:1.4;letter-spacing:0;color:var(--muted)}
+#profile .info-grid .v,#profile .relevant-info-item .v{margin:0;font-size:14px;overflow-wrap:anywhere}
+#profile .relevant-info-wide{grid-column:auto;padding:0;background:transparent}
+#profile .relevant-info-item.hidden{display:none}
+#profile .profile-history{margin-top:22px}
+#profile .profile-history h3{margin:0 0 20px}
+#profile .history-row{grid-template-columns:minmax(90px, .8fr) minmax(160px, 2fr) minmax(110px, 1fr) minmax(90px, .8fr) 90px}
+#profile .history-row.head{background:#f3f2f0;border-radius:8px;color:var(--ink);border:0}
+#profile .mobile-history .btn{margin-top:14px}
+@media(max-width:700px){
+  #profile .patient-profile-heading{margin:24px 0 20px}
+  #profile .info-grid>div,#profile .relevant-info-item{grid-template-columns:minmax(110px, 42%) minmax(0,1fr)}
+}
 @media(max-width:700px){
   .relevant-info-grid{
     grid-template-columns:1fr !important;
