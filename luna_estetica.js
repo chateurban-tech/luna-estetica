@@ -299,6 +299,9 @@ function showPatient(branch=''){
 
 function resetPatientForm(){
   pStep = 1;
+  const saveError = document.getElementById('patientSaveError');
+  saveError.textContent = '';
+  saveError.classList.add('hidden');
 
   ['patientName','patientLastName','dni','cel','patientOccupation','patientAllergy'].forEach(id=>{
     const el=document.getElementById(id);
@@ -480,6 +483,14 @@ function showAdmin(page='home'){
  closeMobileMore();
 }
 let pStep=1;
+let patientRegistrationSaving = false;
+function setPatientRegistrationSaving(saving){
+  patientRegistrationSaving = saving;
+  document.getElementById('patientSaveStatus').classList.toggle('hidden', !saving);
+  document.getElementById('patientForm').setAttribute('aria-busy', String(saving));
+  ['nextBtn', 'backBtn', 'patientExitBtn'].forEach(id => { document.getElementById(id).disabled = saving; });
+  document.getElementById('nextBtn').textContent = saving ? 'Guardando…' : (pStep===2 ? 'Finalizar registro' : 'Continuar');
+}
 function updatePatient(){
  document.querySelectorAll('.step').forEach(e=>e.classList.toggle('active',+e.dataset.step===pStep));
  document.getElementById('progressLabel').textContent=`PASO ${pStep} DE 3`;
@@ -489,6 +500,7 @@ function updatePatient(){
  document.getElementById('nextBtn').classList.toggle('hidden',pStep===3);
 }
 async function patientNext(){
+  if(patientRegistrationSaving) return;
   if(pStep===1){
     const name=document.getElementById('patientName').value.trim();
     const lastName=document.getElementById('patientLastName').value.trim();
@@ -526,16 +538,23 @@ async function patientNext(){
       return;
     }
 
-    const registrado = await registerPatientFromForm();
+    const errorBox = document.getElementById('patientSaveError');
+    errorBox.classList.add('hidden');
+    errorBox.textContent = '';
+    setPatientRegistrationSaving(true);
+    let registrado;
+    try { registrado = await registerPatientFromForm(); }
+    finally { setPatientRegistrationSaving(false); }
     if(!registrado) return;
   }
 
   if(pStep<3){
     pStep++;
     updatePatient();
+    if(pStep===3) window.scrollTo({top:0,left:0,behavior:'auto'});
   }
 }
-function patientPrev(){if(pStep>1){pStep--;updatePatient()}}
+function patientPrev(){if(!patientRegistrationSaving && pStep>1){pStep--;updatePatient()}}
 
 async function registerPatientFromForm(){
   try{
@@ -590,18 +609,20 @@ async function registerPatientFromForm(){
 
     await enviarApi('registrarPaciente', { paciente: pacienteApi });
 
-    // Sheets es la fuente de verdad: recargamos el listado real.
-    await cargarPacientesDesdeApi({ force: true });
+    // El registro ya fue confirmado; un fallo al refrescar no debe presentarse como fallo al guardar.
+    cargarPacientesDesdeApi({ force: true }).catch(error => console.error('No se pudo actualizar la lista de pacientes:', error));
 
     const successText = document.querySelector('.step[data-step="3"] .success .muted');
     if(successText){
-      successText.textContent = `${nombre} ${apellido}, tu información fue registrada correctamente.`;
+      successText.textContent = `${nombre} ${apellido}, tus datos se guardaron correctamente.`;
     }
 
     return true;
   }catch(error){
     console.error('Error al registrar paciente:', error);
-    toast(error.message || 'No se pudo registrar al paciente.');
+    const errorBox = document.getElementById('patientSaveError');
+    errorBox.textContent = `${error.message || 'No se pudo confirmar el registro.'} Consulta al personal antes de volver a intentarlo.`;
+    errorBox.classList.remove('hidden');
     return false;
   }
 }
