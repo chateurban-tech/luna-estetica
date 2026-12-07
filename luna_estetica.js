@@ -749,7 +749,7 @@ function renderSelectedPatientProfile(){
       </div>`;
     if(diagnosisContent) diagnosisContent.innerHTML = `<div class="panel card"><h3>Histórico de diagnósticos</h3><div class="empty">Sin diagnósticos registrados.</div></div>`;
     if(recommendationsContent) recommendationsContent.innerHTML = `<div class="panel card"><h3>Recomendaciones</h3><div class="empty">Sin recomendaciones registradas.</div></div>`;
-    if(historyContent) historyContent.innerHTML = `<div class="panel card"><h3>Historial</h3><div class="empty">Sin atenciones registradas.</div></div>`;
+    if(historyContent) historyContent.innerHTML = `<div class="panel card"><h3>Historial de atenciones</h3><div class="empty">Sin atenciones registradas.</div></div>`;
   }
 }
 
@@ -813,6 +813,7 @@ function renderPatientAppointments(p, appts, evolution, diagnosisContent, recomm
   if(historyContent){
     historyContent.innerHTML = `
       <div class="panel card">
+        <h3>Historial de atenciones</h3>
         <div class="history-row head"><div>FECHA</div><div>TRATAMIENTO</div><div>ESPECIALISTA</div><div>MONTO</div><div>DETALLE</div></div>
         ${appts.map(a=>{
           const treatmentNames=(a.treatments||[]).map(t=>t.name).filter(Boolean).join(', ') || 'Atención';
@@ -831,6 +832,7 @@ function renderPatientAppointments(p, appts, evolution, diagnosisContent, recomm
               <div class="eyebrow">${esc(dateLabel(a.date)).toUpperCase()}</div>
               <h3>${esc(treatmentNames)}</h3>
               <div class="muted">${esc(a.specialist || '—')} · Total ${esc(a.totalText || 'S/ 0.00')}</div>
+              <button class="btn light" type="button" onclick="showAppointmentDetail(${esc(JSON.stringify(String(a.id)))})">Ver</button>
             </div>`;
           }).join('')}
         </div>
@@ -863,6 +865,7 @@ function showAppointmentDetail(id){
         <div class="prototype-detail-item"><div class="k">SEDE</div><div class="v">${esc(a.branch || '—')}</div></div>
         <div class="prototype-detail-item"><div class="k">MEDIO DE PAGO</div><div class="v">${esc(a.payment || '—')}</div></div>
         <div class="prototype-detail-item prototype-detail-item--wide"><div class="k">DIAGNÓSTICOS</div><div class="v">${diagnoses}</div></div>
+        <div class="prototype-detail-item prototype-detail-item--wide"><div class="k">RECOMENDACIONES</div><div class="v">${esc(a.recommendation || 'Sin recomendaciones')}</div></div>
         <div class="prototype-detail-item prototype-detail-item--wide"><div class="k">RUTINA / INDICACIONES</div><div class="v">${esc(a.routine || 'Sin indicaciones')}</div></div>
         <div class="prototype-detail-item prototype-detail-item--wide"><div class="k">OBSERVACIONES</div><div class="v">${esc(a.observations || 'Sin observaciones')}</div></div>
         <div class="prototype-detail-item"><div class="k">TRATAMIENTOS</div><div class="v">${treatments}</div></div>
