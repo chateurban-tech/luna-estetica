@@ -989,14 +989,16 @@ function renderTreatments(){
   document.getElementById('treatments').innerHTML = treatments.map((item, index) => `
     <div class="line-item">
       <div><label>TRATAMIENTO</label><select onchange="selectTreatment(${index}, this.value)">
+        <option value="" ${item.id == null ? 'selected' : ''}>Seleccionar tratamiento</option>
         ${treatmentsCatalog.filter(t => t.active || String(t.id) === String(item.id)).map(t =>
           `<option value="${esc(t.id)}" ${String(t.id) === String(item.id) ? 'selected' : ''}>${esc(t.name)}</option>`).join('')}
       </select></div>
-      <div><label>PRECIO</label><input type="number" min="0" value="${item.price}" oninput="treatments[${index}].price=+this.value;calcTotal()"/></div>
+      <div><label>PRECIO</label><input type="number" min="0" value="${item.price}" ${item.id == null ? 'disabled' : ''} oninput="treatments[${index}].price=+this.value;calcTotal()"/></div>
       <button class="remove" onclick="treatments.splice(${index},1);renderTreatments();calcTotal()">×</button>
     </div>`).join('');
 }
 function selectTreatment(index, id){
+  if (!id) { treatments[index] = { id: null, name: '', price: 0 }; renderTreatments(); calcTotal(); return; }
   const item = treatmentsCatalog.find(t => String(t.id) === id);
   if (!item) return;
   treatments[index] = { id: item.id, name: item.name, price: item.price };
@@ -1006,23 +1008,25 @@ function selectTreatment(index, id){
 function addTreatment(){
   const item = treatmentsCatalog.find(t => t.active);
   if (!item) { toast('No hay tratamientos disponibles.'); return; }
-  treatments.push({ id: item.id, name: item.name, price: item.price });
+  treatments.push({ id: null, name: '', price: 0 });
   renderTreatments(); calcTotal();
 }
 function renderProducts(){
   document.getElementById('products').innerHTML = products.map((item, index) => `
     <div class="product-item">
       <div><label>PRODUCTO</label><select onchange="selectProduct(${index}, this.value)">
+        <option value="" ${item.id == null ? 'selected' : ''}>Seleccionar producto</option>
         ${productsCatalog.filter(p => p.active || String(p.id) === String(item.id)).map(p =>
           `<option value="${esc(p.id)}" ${String(p.id) === String(item.id) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}
       </select></div>
-      <div><label>CANT.</label><input type="number" min="1" value="${item.qty}" oninput="products[${index}].qty=+this.value;calcTotal()"/></div>
-      <div><label>P. UNIT.</label><input type="number" min="0" value="${item.price}" oninput="products[${index}].price=+this.value;calcTotal()"/></div>
+      <div><label>CANT.</label><input type="number" min="1" value="${item.qty}" ${item.id == null ? 'disabled' : ''} oninput="products[${index}].qty=+this.value;calcTotal()"/></div>
+      <div><label>P. UNIT.</label><input type="number" min="0" value="${item.price}" ${item.id == null ? 'disabled' : ''} oninput="products[${index}].price=+this.value;calcTotal()"/></div>
       <div><label>SUBTOTAL</label><input disabled value="S/ ${(item.qty * item.price).toFixed(2)}"/></div>
       <button class="remove" onclick="products.splice(${index},1);renderProducts();calcTotal()">×</button>
     </div>`).join('');
 }
 function selectProduct(index, id){
+  if (!id) { products[index] = { id: null, name: '', price: 0, qty: 1 }; calcTotal(); return; }
   const item = productsCatalog.find(p => String(p.id) === id);
   if (!item) return;
   products[index] = { id: item.id, name: item.name, price: item.price, qty: products[index].qty };
@@ -1031,7 +1035,7 @@ function selectProduct(index, id){
 function addProduct(){
   const item = productsCatalog.find(p => p.active);
   if (!item) { toast('No hay productos disponibles.'); return; }
-  products.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+  products.push({ id: null, name: '', price: 0, qty: 1 });
   calcTotal();
 }
 function discountDetails(){
@@ -1118,8 +1122,8 @@ function resetAppointmentForm(){
   document.getElementById('discountMode').value = 'none';
   document.getElementById('discountValueWrap').classList.add('hidden');
 
-  treatments=[];
-  products=[];
+  treatments=[{ id: null, name: '', price: 0 }];
+  products=[{ id: null, name: '', price: 0, qty: 1 }];
   renderTreatments();
   renderProducts();
   calcTotal();
@@ -1190,8 +1194,8 @@ async function saveAppointment(){
     diagnoses: diagnosesSelected,
     routine,
     observations,
-    treatments: treatments.map(x=>({...x})),
-    products: products.map(x=>({...x})),
+    treatments: treatments.filter(x=>x.id != null).map(x=>({...x})),
+    products: products.filter(x=>x.id != null).map(x=>({...x})),
     payment,
     discount,
     descuentoDetalle,
