@@ -155,6 +155,13 @@ label{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;color:va
 .nextbar{display:flex;gap:10px;margin-top:24px}
 .nextbar .btn{flex:1}
 .success{text-align:center;padding:40px 10px}
+.patient-save-status{display:flex;align-items:center;justify-content:center;gap:10px;margin:20px 0 4px;color:#594a38;font-size:14px;text-align:center}
+.patient-save-status.hidden,.patient-save-error.hidden{display:none}
+.patient-spinner{width:20px;height:20px;flex:none;border:2px solid #e4d9c9;border-top-color:#9a7950;border-radius:50%;animation:patient-spin .8s linear infinite}
+.patient-save-error{margin:20px 0 4px;padding:12px 14px;border:1px solid #e5b5a9;border-radius:9px;background:#fff4f1;color:#843b2b;font-size:14px}
+#patientButtons .btn:disabled,.phone-head .btn:disabled{opacity:.6;cursor:wait}
+@keyframes patient-spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.patient-spinner{animation-duration:1.8s}}
 .check{width:64px;height:64px;border-radius:50%;background:var(--dark);color:#B99B6B;display:grid;place-items:center;font-size:28px;margin:0 auto 18px;border:2px solid #B99B6B}
 
 /* Admin shell */
