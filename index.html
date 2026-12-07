@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261206-3"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261206-4"/>
 </head>
 <body>
 <div class="app">
@@ -341,16 +341,10 @@
 
     <div id="profile" class="admin-page hidden">
       <div class="admin-top"><div><div class="muted" style="font-size:12px">Pacientes / <span id="profileBreadcrumbName">Andrea Ramírez</span></div><h2 style="margin-top:5px">Ficha del paciente</h2></div><div class="top-actions"><button class="btn light" type="button" onclick="openPatientEditModal()">Editar</button><button class="btn dark" onclick="showAdmin('appointment')">+ Nueva atención</button></div></div>
-      <div class="patient-header card">
-        <div class="avatar" id="profileAvatar">AR</div>
-        <div><h1 id="profileFullName" style="margin:0 0 8px">Andrea Ramírez</h1><div id="profileMeta" class="muted">DNI 74251863 &nbsp;·&nbsp; 987 654 321 &nbsp;·&nbsp; Edad: 30 años</div></div>
-        <div><div class="eyebrow">ÚLTIMA ATENCIÓN</div><strong id="profileLastAttention">Sin atenciones</strong><div class="eyebrow" style="margin-top:16px">PACIENTE</div><strong id="profilePatientCode">PAC-000128</strong></div>
-      </div>
-      <div class="tabs">
-        <button class="active" onclick="tab('summary',this)">Resumen</button>
-        <button onclick="tab('diagnosis',this)">Diagnósticos</button>
-        <button onclick="tab('recommendations',this)">Recomendaciones</button>
-        <button onclick="tab('history',this)">Historial</button>
+      <div class="patient-profile-heading">
+        <h1 id="profileFullName"></h1>
+        <div id="profileMeta"></div>
+        <div>Última atención: <span id="profileLastAttention">Sin atenciones</span></div>
       </div>
 
       <div id="summary" class="tab-pane active">
@@ -391,11 +385,8 @@
             </div>
           </div>
         </div>
-        <div class="evolution" id="profileEvolution"></div>
+        <div id="profileHistoryContent" class="profile-history"></div>
       </div>
-      <div id="diagnosis" class="tab-pane"><div id="profileDiagnosisContent"></div></div>
-      <div id="recommendations" class="tab-pane"><div id="profileRecommendationsContent"></div></div>
-      <div id="history" class="tab-pane"><div id="profileHistoryContent"></div></div>
     </div>
     <div id="appointment" class="admin-page hidden">
       <div class="admin-top"><div><div class="muted" style="font-size:12px">Nueva atención</div><h2 style="margin-top:5px">Nueva atención</h2></div><button class="btn light" onclick="showAdmin('profile')">Cancelar</button></div>
@@ -552,7 +543,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261206-3" defer></script>
+<script src="luna_estetica.js?v=20261206-4" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
