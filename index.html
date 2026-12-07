@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261203-4"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261206-2"/>
 </head>
 <body>
 <div class="app">
@@ -44,7 +44,7 @@
   <div class="phone">
     <div class="phone-head">
       <div class="logo-luna"><div class="logo-luna__nombre">LUNA</div><div class="logo-luna__subtitulo">ESTÉTICA</div></div>
-      <button class="btn text" onclick="goLanding()">Salir</button>
+      <button id="patientExitBtn" class="btn text" onclick="goLanding()">Salir</button>
     </div>
     <div id="patientForm">
       <div class="progress-label eyebrow" id="progressLabel">PASO 1 DE 3</div>
@@ -149,9 +149,11 @@
       </div>
 
       <div class="step" data-step="3">
-        <div class="success"><div class="check">✦</div><h2>Registro completado</h2><p class="muted">Tu información fue registrada correctamente.</p></div>
+        <div class="success" role="status" aria-live="polite"><div class="check" aria-hidden="true">✓</div><h2>¡Registro completado!</h2><p class="muted">Tus datos se guardaron correctamente.</p></div>
       </div>
 
+      <div id="patientSaveStatus" class="patient-save-status hidden" role="status" aria-live="polite"><span class="patient-spinner" aria-hidden="true"></span><span>Guardando tus datos, espera un momento…</span></div>
+      <div id="patientSaveError" class="patient-save-error hidden" role="alert"></div>
       <div class="nextbar" id="patientButtons">
         <button id="backBtn" class="btn light hidden" onclick="patientPrev()">Atrás</button>
         <button id="nextBtn" class="btn dark" onclick="patientNext()">Continuar</button>
@@ -550,7 +552,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261206-1" defer></script>
+<script src="luna_estetica.js?v=20261206-2" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
