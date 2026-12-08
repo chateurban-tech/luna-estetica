@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261206-4"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261208-1"/>
 </head>
 <body>
 <div class="app">
@@ -22,15 +22,7 @@
 
     
 
-    <p class="landing-instruction">Selecciona tu sede para registrarte</p>
-    <div class="landing-branch-grid">
-      <button class="branch-choice" type="button" onclick="showPatient('Sede Villasol')">
-        <span class="branch-choice__name">Sede Villasol</span>
-      </button>
-      <button class="branch-choice" type="button" onclick="showPatient('Sede 2')">
-        <span class="branch-choice__name">Sede 2</span>
-      </button>
-    </div>
+    <div class="landing-branch-grid"><button class="branch-choice" type="button" onclick="showPatient()">Registrarme</button></div>
 
     <button class="staff-choice" type="button" onclick="showStaffSelector()">
       <span class="staff-choice__icon">✦</span>
@@ -51,6 +43,12 @@
       <div class="progress"><div id="progressBar" style="width:33.333%"></div></div>
 
       <div class="step active" data-step="1">
+        <div class="patient-branch-section" role="group" aria-labelledby="patientBranchLabel">
+          <label id="patientBranchLabel">SELECCIONA TU SEDE</label>
+          <div id="patientBranchChoices" class="patient-branch-choices" aria-live="polite"><span>Cargando sedes…</span></div>
+          <div id="patientBranchMessage" class="patient-branch-message hidden" role="status"></div>
+          <button id="patientBranchRetry" type="button" class="btn light hidden" onclick="retryPatientBranches()">Reintentar</button>
+        </div>
         <h2>Datos personales</h2>
         <p class="muted">Completa tus datos para iniciar tu atención.</p>
         <div class="form-stack">
@@ -543,7 +541,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261206-4" defer></script>
+<script src="luna_estetica.js?v=20261208-1" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
