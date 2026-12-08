@@ -286,14 +286,11 @@ let selectedPatientBranch = '';
 function showPatient(branch=''){
  selectedPatientBranch = branch || '';
 
- document.querySelectorAll('.branch-choice').forEach(btn=>{
-   const txt=btn.textContent.trim();
-   btn.classList.toggle('selected', txt === branch);
- });
-
  resetPatientForm();
  hideAll();
  document.getElementById('patient').classList.remove('hidden');
+ if(branchesLoaded) renderPatientBranches();
+ else retryPatientBranches();
  window.scrollTo({top:0,left:0,behavior:'auto'});
 }
 
@@ -502,6 +499,7 @@ function updatePatient(){
 async function patientNext(){
   if(patientRegistrationSaving) return;
   if(pStep===1){
+    if(!selectedPatientBranch){toast('Selecciona tu sede para continuar.');return}
     const name=document.getElementById('patientName').value.trim();
     const lastName=document.getElementById('patientLastName').value.trim();
     const dni=document.getElementById('dni').value.replace(/\D/g,'');
@@ -554,7 +552,7 @@ async function patientNext(){
     if(pStep===3) window.scrollTo({top:0,left:0,behavior:'auto'});
   }
 }
-function patientPrev(){if(!patientRegistrationSaving && pStep>1){pStep--;updatePatient()}}
+function patientPrev(){if(!patientRegistrationSaving && pStep>1){pStep--;document.getElementById('patientSaveError').classList.add('hidden');updatePatient()}}
 
 async function registerPatientFromForm(){
   try{
@@ -562,6 +560,8 @@ async function registerPatientFromForm(){
       throw new Error('Selecciona una sede para continuar.');
     }
 
+    try { await cargarSedesDesdeApi(); }
+    catch (error) { throw new Error('No se pudieron comprobar las sedes. Revisa la conexión y vuelve a intentarlo.'); }
     const sedeActiva = branchesCatalog.find(
       s => s.active && s.name === selectedPatientBranch
     );
@@ -1467,9 +1467,8 @@ async function cargarSedesDesdeApi({ force = false } = {}) {
   branchesLoadingPromise = (async () => {
     const resultado = await enviarApi('listarSedes');
 
-    const registros = Array.isArray(resultado?.sedes)
-      ? resultado.sedes
-      : [];
+    if (!Array.isArray(resultado?.sedes)) throw new Error('No se pudo leer la lista de sedes.');
+    const registros = resultado.sedes;
 
     branchesCatalog = registros.map(item => ({
       id: String(item.idSede || '').trim(),
@@ -1479,7 +1478,7 @@ async function cargarSedesDesdeApi({ force = false } = {}) {
 
     branchesLoaded = true;
 
-    renderLandingBranches();
+    renderPatientBranches();
     renderBranchSelectors();
     renderGeneralSettings();
 
@@ -1493,30 +1492,45 @@ async function cargarSedesDesdeApi({ force = false } = {}) {
   }
 }
 
-function renderLandingBranches(){
-  const currentButtons = [...document.querySelectorAll('.branch-choice')];
-
-  if(!currentButtons.length) return;
-
-  const container = currentButtons[0].parentElement;
+function renderPatientBranches(){
+  const container = document.getElementById('patientBranchChoices');
+  const message = document.getElementById('patientBranchMessage');
+  const retry = document.getElementById('patientBranchRetry');
   if(!container) return;
-
   const activeBranches = branchesCatalog.filter(s => s.active);
-
-  if(!activeBranches.length){
-    container.innerHTML =
-      '<div class="muted">No hay sedes disponibles.</div>';
-    return;
+  container.replaceChildren();
+  message.classList.toggle('hidden', activeBranches.length > 0);
+  message.textContent = activeBranches.length ? '' : 'No hay sedes disponibles. Consulta al personal.';
+  retry.classList.toggle('hidden', activeBranches.length > 0);
+  activeBranches.forEach(s => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'patient-branch-button';
+    button.textContent = s.name;
+    button.setAttribute('aria-pressed', String(s.name === selectedPatientBranch));
+    button.classList.toggle('selected', s.name === selectedPatientBranch);
+    button.addEventListener('click', () => {
+      selectedPatientBranch = s.name;
+      document.getElementById('patientSaveError').classList.add('hidden');
+      renderPatientBranches();
+    });
+    container.appendChild(button);
+  });
+}
+async function retryPatientBranches(){
+  const container = document.getElementById('patientBranchChoices');
+  const message = document.getElementById('patientBranchMessage');
+  const retry = document.getElementById('patientBranchRetry');
+  container.textContent = 'Cargando sedes…';
+  message.classList.add('hidden');
+  retry.classList.add('hidden');
+  try { await cargarSedesDesdeApi({ force: !branchesLoadingPromise }); }
+  catch (error) {
+    container.textContent = '';
+    message.textContent = 'No se pudieron cargar las sedes. Revisa la conexión e inténtalo nuevamente.';
+    message.classList.remove('hidden');
+    retry.classList.remove('hidden');
   }
-
-  container.innerHTML = activeBranches.map(s => `
-    <button
-      class="branch-choice"
-      type="button"
-      onclick="showPatient('${String(s.name).replace(/'/g, "\'")}')">
-      ${esc(s.name)}
-    </button>
-  `).join('');
 }
 
 function renderBranchSelectors(){
