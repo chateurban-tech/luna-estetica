@@ -934,12 +934,31 @@ function showAppointmentDetail(id){
       <label class="ficha-field"><span>Observaciones</span><textarea id="fichaObservaciones" rows="2">${esc(a.observations || '')}</textarea></label></div>
     <h3>Tratamientos</h3><div class="ficha-items-head"><span>Nombre</span><span>Precio (S/)</span></div><div id="fichaTratamientos">${(a.treatments || []).map(x=>filaFichaItem(x,'tratamiento')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('tratamiento')">+ Agregar tratamiento</button>
     <h3>Productos</h3><div class="ficha-items-head ficha-products-head"><span>Nombre</span><span>Cantidad</span><span>Precio unitario (S/)</span></div><div id="fichaProductos">${(a.products || []).map(x=>filaFichaItem(x,'producto')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('producto')">+ Agregar producto</button>
-    <h3>Pago y seguimiento</h3><div class="ficha-grid ficha-grid-2">${campoFicha('Medio de pago','fichaPago',a.payment || '')}<label class="ficha-field"><span>Tipo de descuento</span><select id="fichaDescuentoTipo" onchange="actualizarTotalFicha()"><option value="none" ${tipoDescuento==='none'?'selected':''}>Sin descuento</option><option value="monto" ${tipoDescuento==='monto'?'selected':''}>Monto (S/)</option><option value="porcentaje" ${tipoDescuento==='porcentaje'?'selected':''}>Porcentaje (%)</option></select></label>${campoFicha('Descuento','fichaDescuento',tipoDescuento==='porcentaje'?d.valor:(a.discount || 0),'number','min="0" step="0.01" oninput="actualizarTotalFicha()"')}${campoFicha('Total (S/)','fichaTotal',a.totalText || 'S/ 0.00','text','readonly')}<label class="ficha-field"><span>Tipo de próxima cita</span><select id="fichaProximaTipo" onchange="cambiarTipoProximaFicha()"><option value="date" ${a.nextMode!=='approx'?'selected':''}>Fecha específica</option><option value="approx" ${a.nextMode==='approx'?'selected':''}>Aproximada</option></select></label>${campoFicha('Próxima cita','fichaProxima',a.nextRecommendation || '',a.nextMode==='approx'?'text':'date')}</div>
+    <h3>Pago y seguimiento</h3><div class="ficha-grid ficha-grid-2"><label class="ficha-field"><span>Medio de pago</span><select id="fichaPago"></select></label><label class="ficha-field"><span>Tipo de descuento</span><select id="fichaDescuentoTipo" onchange="cambiarDescuentoFicha()"><option value="none" ${tipoDescuento==='none'?'selected':''}>Sin descuento</option><option value="monto" ${tipoDescuento==='monto'?'selected':''}>Monto (S/)</option><option value="porcentaje" ${tipoDescuento==='porcentaje'?'selected':''}>Porcentaje (%)</option></select></label>${campoFicha('Descuento','fichaDescuento',tipoDescuento==='porcentaje'?d.valor:(a.discount || 0),'number','min="0" step="0.01" oninput="actualizarTotalFicha()"')}${campoFicha('Total (S/)','fichaTotal',a.totalText || 'S/ 0.00','text','readonly')}<label class="ficha-field"><span>Tipo de próxima cita</span><select id="fichaProximaTipo" onchange="cambiarTipoProximaFicha()"><option value="date" ${a.nextMode!=='approx'?'selected':''}>Fecha específica</option><option value="approx" ${a.nextMode==='approx'?'selected':''}>Aproximada</option></select></label>${campoFicha('Próxima cita','fichaProxima',a.nextRecommendation || '',a.nextMode==='approx'?'text':'date')}</div>
     <div id="fichaError" class="ficha-error hidden" role="alert"></div>
   </div>`;
   content.oninput = actualizarTotalFicha;
+  detalleAtencionActual.proximaTipo = a.nextMode==='approx' ? 'approx' : 'date';
+  detalleAtencionActual.proximas = {date:'', approx:''};
+  detalleAtencionActual.proximas[detalleAtencionActual.proximaTipo] = a.nextRecommendation || '';
+  renderPagoFicha(a.payment || '');
+  cargarMediosPagoDesdeApi().then(()=>renderPagoFicha()).catch(()=>{});
+  document.getElementById('fichaDescuento').disabled = tipoDescuento==='none';
   document.getElementById('appointmentDetailModal').classList.remove('hidden');
   document.body.style.overflow='hidden';
+}
+function renderPagoFicha(valorInicial) {
+  const select=document.getElementById('fichaPago'); if(!select) return;
+  const actual=valorInicial===undefined ? select.value : valorInicial;
+  const activos=paymentMethodsCatalog.filter(x=>x.active && x.name);
+  select.innerHTML='<option value="">Seleccionar medio de pago</option>'+
+    (actual && !activos.some(x=>x.name===actual) ? `<option value="${esc(actual)}">${esc(actual)} (registrado)</option>` : '')+
+    activos.map(x=>`<option value="${esc(x.name)}">${esc(x.name)}</option>`).join('');
+  select.value=actual;
+}
+function cambiarDescuentoFicha(){
+  document.getElementById('fichaDescuento').disabled=document.getElementById('fichaDescuentoTipo').value==='none';
+  actualizarTotalFicha();
 }
 function itemsFicha(selector, originales) {
   return [...document.querySelectorAll(selector+' .ficha-item')].map((row, i) => {
@@ -966,8 +985,12 @@ function actualizarTotalFicha(){
 }
 function cambiarTipoProximaFicha(){
   const campo=document.getElementById('fichaProxima');
-  campo.type=document.getElementById('fichaProximaTipo').value==='date'?'date':'text';
-  campo.value='';
+  const estado=detalleAtencionActual;
+  const nuevo=document.getElementById('fichaProximaTipo').value;
+  estado.proximas[estado.proximaTipo]=campo.value;
+  campo.type=nuevo==='date'?'date':'text';
+  campo.value=estado.proximas[nuevo] || '';
+  estado.proximaTipo=nuevo;
 }
 async function guardarDetalleAtencion(){
   const estado=detalleAtencionActual; if(!estado) return;
@@ -978,6 +1001,8 @@ async function guardarDetalleAtencion(){
   const type=get('fichaDescuentoTipo'), value=Number(get('fichaDescuento'));
   const error=document.getElementById('fichaError'); error.classList.add('hidden');
   if(!get('fichaFecha') || !Number.isFinite(value) || value<0 || (type==='porcentaje' && value>100) || [...treatments,...products].some(x=>!x.name || !Number.isFinite(x.price) || x.price<0) || products.some(x=>!Number.isInteger(x.qty)||x.qty<1)) {error.textContent='Revisa la fecha, los productos, precios y descuento.';error.classList.remove('hidden');return;}
+  const subtotal=treatments.reduce((s,x)=>s+x.price,0)+products.reduce((s,x)=>s+x.price*x.qty,0);
+  if(type==='monto' && value>Math.round(subtotal*100)/100){error.textContent='El descuento no puede ser mayor que el subtotal.';error.classList.remove('hidden');return;}
   const oldDiscount=estado.original.descuentoDetalle || {};
   const unchanged=oldDiscount.tipo===type && Number(oldDiscount.valor)===value;
   const changes={date:get('fichaFecha'),branch:get('fichaSede'),specialist:get('fichaEspecialista'),diagnoses:get('fichaDiagnosticos').split(',').map(x=>x.trim()).filter(Boolean),recommendation:get('fichaRecomendacion'),routine:get('fichaRutina'),observations:get('fichaObservaciones'),treatments,products,payment:get('fichaPago'),discount:type==='monto'?value:0,descuentoDetalle:{tipo:type,valor:type==='none'?0:value,nombre:unchanged?oldDiscount.nombre || '':'',promocionId:unchanged?oldDiscount.promocionId || '':''},nextMode:get('fichaProximaTipo'),nextRecommendation:get('fichaProxima')};
