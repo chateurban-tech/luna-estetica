@@ -881,6 +881,14 @@ function showAppointmentDetailAnterior(id){
 }
 
 let detalleAtencionActual = null;
+let fichaGuardadaTimer = null;
+function mostrarAvisoFichaGuardada() {
+  const aviso=document.getElementById('fichaGuardadaAviso');
+  if(!aviso) return;
+  clearTimeout(fichaGuardadaTimer);
+  aviso.classList.remove('hidden');
+  fichaGuardadaTimer=setTimeout(()=>aviso.classList.add('hidden'),4000);
+}
 function campoFicha(label, id, value, type='text', options='') {
   return `<label class="ficha-field"><span>${esc(label)}</span><input id="${id}" type="${type}" value="${esc(value ?? '')}" ${options}></label>`;
 }
@@ -1011,7 +1019,7 @@ async function guardarDetalleAtencion(){
     patientsDataVersion++;
     const idx=p?.appointments?.findIndex(x=>String(x.id)===estado.id);
     if(idx>=0){p.appointments[idx]=result.atencion;p.appointments=ordenarAtenciones(p.appointments);p.last=formatDisplayDateShort(p.appointments[0].date);renderSelectedPatientProfile();}
-    showAppointmentDetail(estado.id);toast('Cambios guardados correctamente.');
+    showAppointmentDetail(estado.id);mostrarAvisoFichaGuardada();
   } catch(e){error.textContent=(personalGuardado ? 'Los datos personales se guardaron, pero la atención no se pudo guardar. ' : '')+(e.message || 'No se pudieron guardar los cambios.');error.classList.remove('hidden');}
   finally{button.disabled=false;button.textContent='Guardar cambios';}
 }
@@ -1027,6 +1035,8 @@ function imprimirDetalleAtencion(){
 }
 function closeAppointmentDetailModal(){
   if(document.getElementById('saveAppointmentDetailButton')?.disabled) return;
+  clearTimeout(fichaGuardadaTimer);
+  document.getElementById('fichaGuardadaAviso')?.classList.add('hidden');
   detalleAtencionActual=null;
   document.getElementById('appointmentDetailModal')?.classList.add('hidden');
   document.body.style.overflow='';
