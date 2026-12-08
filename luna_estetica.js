@@ -906,7 +906,7 @@ function showAppointmentDetail(id){
   content.innerHTML = `<div id="fichaA4" class="ficha-a4">
     <div class="ficha-brand">LUNA ESTÉTICA</div><h2>Detalle de la atención</h2>
     <div class="ficha-grid ficha-grid-3">${campoFicha('Fecha de atención','fichaFecha',a.date || '', 'date')}${campoFicha('Especialista','fichaEspecialista',a.specialist || '')}${campoFicha('Sede','fichaSede',a.branch || '')}</div>
-    <h3>Datos generales</h3><div class="ficha-grid ficha-grid-2">
+    <h3>Datos generales</h3><div class="ficha-grid ficha-grid-2 ficha-personal-grid">
       ${campoFicha('Nombre','fichaNombre',p.firstName || '')}${campoFicha('Apellido','fichaApellido',p.lastName || '')}${campoFicha('DNI','fichaDni',p.dni || '', 'text','inputmode="numeric" maxlength="8"')}${campoFicha('Celular','fichaCelular',p.datosEditables.celular || '', 'text','inputmode="numeric" maxlength="9"')}${campoFicha('Nacimiento','fichaNacimiento',p.birthDate || '', 'date')}${campoFicha('Distrito','fichaDistrito',p.datosEditables.distrito || '')}${campoFicha('Ocupación','fichaOcupacion',p.datosEditables.ocupacion || '')}${campoFicha('Alergias / enfermedades','fichaAlergias',p.datosEditables.alergiasEnfermedades || '')}<label class="ficha-field"><span>Intervención previa</span><select id="fichaIntervencion"><option value="" ${!['Sí','No'].includes(p.previousFaceProcedure)?'selected':''}>No indicado</option><option value="Sí" ${p.previousFaceProcedure==='Sí'?'selected':''}>Sí</option><option value="No" ${p.previousFaceProcedure==='No'?'selected':''}>No</option></select></label>${campoFicha('Detalle de intervención','fichaIntervencionDetalle',p.previousFaceProcedureDetails || '')}
     </div>
     <h3>Evaluación</h3><div class="ficha-grid">
