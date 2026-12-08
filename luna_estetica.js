@@ -886,11 +886,21 @@ function campoFicha(label, id, value, type='text', options='') {
 }
 function filaFichaItem(item, tipo) {
   const producto = tipo === 'producto';
+  const catalogo = producto ? productsCatalog : treatmentsCatalog;
+  const nombre = String(item.name || '');
+  const opciones = catalogo.filter(x => x.active).map(x => `<option value="${esc(String(x.id))}">${esc(x.name)}</option>`).join('');
   return `<div class="ficha-item" data-tipo="${tipo}" data-original-name="${esc(item.name || '')}" data-id="${esc(item.id ?? '')}">
-    <input class="item-name" aria-label="${producto ? 'Producto' : 'Tratamiento'}" placeholder="Nombre" value="${esc(item.name || '')}">
+    <select class="item-name" aria-label="${producto ? 'Producto' : 'Tratamiento'}" onchange="seleccionarItemFicha(this)">${nombre ? `<option value="__original" selected>${esc(nombre)} (registrado)</option>` : `<option value="" selected>Seleccionar ${tipo}</option>`}${opciones}</select>
     ${producto ? `<input class="item-qty" aria-label="Cantidad" type="number" min="1" step="1" value="${esc(item.qty ?? 1)}">` : ''}
     <input class="item-price" aria-label="Precio unitario" type="number" min="0" step="0.01" value="${esc(item.price ?? 0)}">
     <button type="button" class="btn light ficha-remove" onclick="this.closest('.ficha-item').remove();actualizarTotalFicha()" aria-label="Quitar ${tipo}">×</button></div>`;
+}
+function seleccionarItemFicha(select) {
+  const row=select.closest('.ficha-item');
+  const catalogo=row.dataset.tipo==='producto'?productsCatalog:treatmentsCatalog;
+  const item=catalogo.find(x=>String(x.id)===select.value);
+  if(item) row.querySelector('.item-price').value=Number(item.price || 0);
+  actualizarTotalFicha();
 }
 function agregarItemFicha(tipo) {
   document.getElementById(tipo === 'producto' ? 'fichaProductos' : 'fichaTratamientos').insertAdjacentHTML('beforeend', filaFichaItem({qty:1, price:0}, tipo));
@@ -925,11 +935,14 @@ function showAppointmentDetail(id){
 }
 function itemsFicha(selector, originales) {
   return [...document.querySelectorAll(selector+' .ficha-item')].map((row, i) => {
-    const name=row.querySelector('.item-name').value.trim();
+    const select=row.querySelector('.item-name');
+    const catalogo=row.dataset.tipo==='producto'?productsCatalog:treatmentsCatalog;
+    const seleccionado=catalogo.find(x=>String(x.id)===select.value);
+    const name=select.value==='__original' ? row.dataset.originalName : (seleccionado ? String(seleccionado.name).trim() : '');
     const price=Number(row.querySelector('.item-price').value);
     const old=(originales || []).find(x=>String(x.id ?? '')===row.dataset.id && x.name===row.dataset.originalName) || {};
     const item={...old,name,price};
-    if (name !== row.dataset.originalName) delete item.id;
+    if (select.value !== '__original') { delete item.id; if (seleccionado) item.id=seleccionado.id; }
     if(row.dataset.tipo==='producto') item.qty=Number(row.querySelector('.item-qty').value);
     return item;
   });
@@ -979,6 +992,8 @@ async function guardarDetalleAtencion(){
   button.disabled=true;button.textContent='Guardando…';
   let personalGuardado=false;
   try {
+    try { await enviarApi('guardarAtencion', { verificarEdicionAtencion: true }); }
+    catch (e) { throw new Error('No se pudo comprobar que el servidor de atenciones esté actualizado. Verifica la conexión y la implementación antes de guardar.'); }
     if(cambioPersonal){
       const resultadoPaciente=await enviarApi('actualizarPaciente',{paciente:personal});
       personalGuardado=true;
