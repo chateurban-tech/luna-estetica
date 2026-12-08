@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261208-5"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261208-6"/>
 </head>
 <body>
 <div class="app">
@@ -507,6 +507,7 @@
 
 <div id="appointmentDetailModal" class="prototype-modal hidden">
   <div class="prototype-modal__backdrop" onclick="closeAppointmentDetailModal()"></div>
+  <div id="fichaGuardadaAviso" class="ficha-guardada-aviso hidden no-print" role="status" aria-live="polite">✓ Cambios guardados correctamente</div>
   <div class="prototype-modal__card appointment-sheet-modal">
     <div class="prototype-modal__head">
       <div>
@@ -544,7 +545,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261208-5" defer></script>
+<script src="luna_estetica.js?v=20261208-6" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
