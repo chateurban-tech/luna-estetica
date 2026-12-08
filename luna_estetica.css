@@ -2333,7 +2333,10 @@ textarea,
 #profile .relevant-info-item.hidden{display:none}
 #profile .profile-history{margin-top:22px}
 #profile .profile-history h3{margin:0 0 20px}
-#profile .history-row{grid-template-columns:minmax(90px, .8fr) minmax(160px, 2fr) minmax(110px, 1fr) minmax(90px, .8fr) 90px}
+#profile .history-row{grid-template-columns:minmax(90px, .8fr) minmax(140px, 2fr) minmax(100px, 1fr) minmax(80px, .8fr) 130px}
+#profile .history-detail-btn{background:#c3a371;color:#171512;border:1px solid #a78350;white-space:nowrap;padding:10px 12px}
+#profile .history-detail-btn:hover{background:#b6935f}
+#profile .history-detail-btn:focus-visible{outline:3px solid #67491f;outline-offset:2px}
 #profile .history-row.head{background:#f3f2f0;border-radius:8px;color:var(--ink);border:0}
 #profile .mobile-history .btn{margin-top:14px}
 @media(max-width:700px){
