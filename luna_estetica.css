@@ -2339,9 +2339,25 @@ textarea,
 #profile .history-detail-btn:focus-visible{outline:3px solid #67491f;outline-offset:2px}
 #profile .history-row.head{background:#f3f2f0;border-radius:8px;color:var(--ink);border:0}
 #profile .mobile-history .btn{margin-top:14px}
+/* Espaciado compacto para la ficha y el historial. */
+#profile .patient-profile-heading{margin:20px 0 16px;line-height:1.4}
+#profile .summary-grid{gap:14px}
+#profile .summary-grid>.panel,#profile .profile-history .panel{padding:20px}
+#profile .info-grid,#profile .relevant-info-grid{gap:7px;margin-top:14px}
+#profile .info-grid>div,#profile .relevant-info-item{grid-template-columns:minmax(120px, 36%) minmax(0,1fr);gap:10px}
+#profile .info-grid .k,#profile .relevant-info-item .k{line-height:1.3}
+#profile .info-grid .v,#profile .relevant-info-item .v{line-height:1.35}
+#profile .profile-history{margin-top:16px}
+#profile .profile-history h3{margin-bottom:12px}
+#profile .history-row{gap:12px;padding:6px 12px;min-height:52px}
+#profile .history-row.head{min-height:36px;padding:8px 12px}
+#profile .history-detail-btn{min-height:44px;padding:8px 12px}
+#profile .mobile-history{gap:8px}
+#profile .mobile-history .btn{margin-top:8px;min-height:44px}
 @media(max-width:700px){
-  #profile .patient-profile-heading{margin:24px 0 20px}
+  #profile .patient-profile-heading{margin:18px 0 14px}
   #profile .info-grid>div,#profile .relevant-info-item{grid-template-columns:minmax(110px, 42%) minmax(0,1fr)}
+  #profile .relevant-info-grid{gap:7px !important}
 }
 @media(max-width:700px){
   .relevant-info-grid{
