@@ -840,7 +840,7 @@ function renderPatientAppointments(p, appts, evolution, diagnosisContent, recomm
   }
 }
 
-function showAppointmentDetail(id){
+function showAppointmentDetailAnterior(id){
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   let a=p?.appointments?.find(x=>String(x.id)===String(id));
 
@@ -880,7 +880,139 @@ function showAppointmentDetail(id){
   document.body.style.overflow='hidden';
 }
 
+let detalleAtencionActual = null;
+function campoFicha(label, id, value, type='text', options='') {
+  return `<label class="ficha-field"><span>${esc(label)}</span><input id="${id}" type="${type}" value="${esc(value ?? '')}" ${options}></label>`;
+}
+function filaFichaItem(item, tipo) {
+  const producto = tipo === 'producto';
+  return `<div class="ficha-item" data-tipo="${tipo}" data-original-name="${esc(item.name || '')}" data-id="${esc(item.id ?? '')}">
+    <input class="item-name" aria-label="${producto ? 'Producto' : 'Tratamiento'}" placeholder="Nombre" value="${esc(item.name || '')}">
+    ${producto ? `<input class="item-qty" aria-label="Cantidad" type="number" min="1" step="1" value="${esc(item.qty ?? 1)}">` : ''}
+    <input class="item-price" aria-label="Precio unitario" type="number" min="0" step="0.01" value="${esc(item.price ?? 0)}">
+    <button type="button" class="btn light ficha-remove" onclick="this.closest('.ficha-item').remove();actualizarTotalFicha()" aria-label="Quitar ${tipo}">×</button></div>`;
+}
+function agregarItemFicha(tipo) {
+  document.getElementById(tipo === 'producto' ? 'fichaProductos' : 'fichaTratamientos').insertAdjacentHTML('beforeend', filaFichaItem({qty:1, price:0}, tipo));
+}
+function showAppointmentDetail(id){
+  const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
+  const a=p?.appointments?.find(x=>String(x.id)===String(id));
+  if(!a){toast('No se encontró la atención.');return}
+  detalleAtencionActual = { pacienteId:p.idPaciente, id:String(a.id), revision:JSON.stringify(a), original:JSON.parse(JSON.stringify(a)) };
+  const d = a.descuentoDetalle || {tipo:'monto', valor:Number(a.discount || 0)};
+  const tipoDescuento = ['none','monto','porcentaje'].includes(d.tipo) ? d.tipo : 'monto';
+  const content=document.getElementById('appointmentDetailContent');
+  content.innerHTML = `<div id="fichaA4" class="ficha-a4">
+    <div class="ficha-brand">LUNA ESTÉTICA</div><h2>Detalle de la atención</h2>
+    <div class="ficha-grid ficha-grid-3">${campoFicha('Fecha de atención','fichaFecha',a.date || '', 'date')}${campoFicha('Especialista','fichaEspecialista',a.specialist || '')}${campoFicha('Sede','fichaSede',a.branch || '')}</div>
+    <h3>Datos generales</h3><div class="ficha-grid ficha-grid-2">
+      ${campoFicha('Nombre','fichaNombre',p.firstName || '')}${campoFicha('Apellido','fichaApellido',p.lastName || '')}${campoFicha('DNI','fichaDni',p.dni || '', 'text','inputmode="numeric" maxlength="8"')}${campoFicha('Celular','fichaCelular',p.datosEditables.celular || '', 'text','inputmode="numeric" maxlength="9"')}${campoFicha('Nacimiento','fichaNacimiento',p.birthDate || '', 'date')}${campoFicha('Distrito','fichaDistrito',p.datosEditables.distrito || '')}${campoFicha('Ocupación','fichaOcupacion',p.datosEditables.ocupacion || '')}${campoFicha('Alergias / enfermedades','fichaAlergias',p.datosEditables.alergiasEnfermedades || '')}<label class="ficha-field"><span>Intervención previa</span><select id="fichaIntervencion"><option value="" ${!['Sí','No'].includes(p.previousFaceProcedure)?'selected':''}>No indicado</option><option value="Sí" ${p.previousFaceProcedure==='Sí'?'selected':''}>Sí</option><option value="No" ${p.previousFaceProcedure==='No'?'selected':''}>No</option></select></label>${campoFicha('Detalle de intervención','fichaIntervencionDetalle',p.previousFaceProcedureDetails || '')}
+    </div>
+    <h3>Evaluación</h3><div class="ficha-grid">
+      <label class="ficha-field"><span>Diagnósticos (separados por coma)</span><textarea id="fichaDiagnosticos" rows="2">${esc((a.diagnoses || []).join(', '))}</textarea></label>
+      <label class="ficha-field"><span>Recomendaciones</span><textarea id="fichaRecomendacion" rows="2">${esc(a.recommendation || '')}</textarea></label>
+      <label class="ficha-field"><span>Rutina / indicaciones</span><textarea id="fichaRutina" rows="2">${esc(a.routine || '')}</textarea></label>
+      <label class="ficha-field"><span>Observaciones</span><textarea id="fichaObservaciones" rows="2">${esc(a.observations || '')}</textarea></label></div>
+    <h3>Tratamientos</h3><div class="ficha-items-head"><span>Nombre</span><span>Precio (S/)</span></div><div id="fichaTratamientos">${(a.treatments || []).map(x=>filaFichaItem(x,'tratamiento')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('tratamiento')">+ Agregar tratamiento</button>
+    <h3>Productos</h3><div class="ficha-items-head ficha-products-head"><span>Nombre</span><span>Cantidad</span><span>Precio unitario (S/)</span></div><div id="fichaProductos">${(a.products || []).map(x=>filaFichaItem(x,'producto')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('producto')">+ Agregar producto</button>
+    <h3>Pago y seguimiento</h3><div class="ficha-grid ficha-grid-2">${campoFicha('Medio de pago','fichaPago',a.payment || '')}<label class="ficha-field"><span>Tipo de descuento</span><select id="fichaDescuentoTipo" onchange="actualizarTotalFicha()"><option value="none" ${tipoDescuento==='none'?'selected':''}>Sin descuento</option><option value="monto" ${tipoDescuento==='monto'?'selected':''}>Monto (S/)</option><option value="porcentaje" ${tipoDescuento==='porcentaje'?'selected':''}>Porcentaje (%)</option></select></label>${campoFicha('Descuento','fichaDescuento',tipoDescuento==='porcentaje'?d.valor:(a.discount || 0),'number','min="0" step="0.01" oninput="actualizarTotalFicha()"')}${campoFicha('Total (S/)','fichaTotal',a.totalText || 'S/ 0.00','text','readonly')}<label class="ficha-field"><span>Tipo de próxima cita</span><select id="fichaProximaTipo" onchange="cambiarTipoProximaFicha()"><option value="date" ${a.nextMode!=='approx'?'selected':''}>Fecha específica</option><option value="approx" ${a.nextMode==='approx'?'selected':''}>Aproximada</option></select></label>${campoFicha('Próxima cita','fichaProxima',a.nextRecommendation || '',a.nextMode==='approx'?'text':'date')}</div>
+    <div id="fichaError" class="ficha-error hidden" role="alert"></div>
+  </div>`;
+  content.oninput = actualizarTotalFicha;
+  document.getElementById('appointmentDetailModal').classList.remove('hidden');
+  document.body.style.overflow='hidden';
+}
+function itemsFicha(selector, originales) {
+  return [...document.querySelectorAll(selector+' .ficha-item')].map((row, i) => {
+    const name=row.querySelector('.item-name').value.trim();
+    const price=Number(row.querySelector('.item-price').value);
+    const old=(originales || []).find(x=>String(x.id ?? '')===row.dataset.id && x.name===row.dataset.originalName) || {};
+    const item={...old,name,price};
+    if (name !== row.dataset.originalName) delete item.id;
+    if(row.dataset.tipo==='producto') item.qty=Number(row.querySelector('.item-qty').value);
+    return item;
+  });
+}
+function actualizarTotalFicha(){
+  const total=document.getElementById('fichaTotal'); if(!total) return;
+  const rows=[...document.querySelectorAll('#fichaTratamientos .ficha-item, #fichaProductos .ficha-item')];
+  const subtotal=rows.reduce((sum,row)=>sum+(Number(row.querySelector('.item-price').value)||0)*(row.dataset.tipo==='producto'?(Number(row.querySelector('.item-qty').value)||0):1),0);
+  const type=document.getElementById('fichaDescuentoTipo').value;
+  const value=Number(document.getElementById('fichaDescuento').value)||0;
+  const discount=type==='porcentaje'?subtotal*value/100:type==='monto'?value:0;
+  total.value='S/ '+Math.max(0,subtotal-discount).toFixed(2);
+}
+function cambiarTipoProximaFicha(){
+  const campo=document.getElementById('fichaProxima');
+  campo.type=document.getElementById('fichaProximaTipo').value==='date'?'date':'text';
+  campo.value='';
+}
+async function guardarDetalleAtencion(){
+  const estado=detalleAtencionActual; if(!estado) return;
+  const button=document.getElementById('saveAppointmentDetailButton'); if(button.disabled) return;
+  const get=id=>document.getElementById(id).value.trim();
+  const treatments=itemsFicha('#fichaTratamientos',estado.original.treatments);
+  const products=itemsFicha('#fichaProductos',estado.original.products);
+  const type=get('fichaDescuentoTipo'), value=Number(get('fichaDescuento'));
+  const error=document.getElementById('fichaError'); error.classList.add('hidden');
+  if(!get('fichaFecha') || !Number.isFinite(value) || value<0 || (type==='porcentaje' && value>100) || [...treatments,...products].some(x=>!x.name || !Number.isFinite(x.price) || x.price<0) || products.some(x=>!Number.isInteger(x.qty)||x.qty<1)) {error.textContent='Revisa la fecha, los productos, precios y descuento.';error.classList.remove('hidden');return;}
+  const oldDiscount=estado.original.descuentoDetalle || {};
+  const unchanged=oldDiscount.tipo===type && Number(oldDiscount.valor)===value;
+  const changes={date:get('fichaFecha'),branch:get('fichaSede'),specialist:get('fichaEspecialista'),diagnoses:get('fichaDiagnosticos').split(',').map(x=>x.trim()).filter(Boolean),recommendation:get('fichaRecomendacion'),routine:get('fichaRutina'),observations:get('fichaObservaciones'),treatments,products,payment:get('fichaPago'),discount:type==='monto'?value:0,descuentoDetalle:{tipo:type,valor:type==='none'?0:value,nombre:unchanged?oldDiscount.nombre || '':'',promocionId:unchanged?oldDiscount.promocionId || '':''},nextMode:get('fichaProximaTipo'),nextRecommendation:get('fichaProxima')};
+  if(get('fichaDiagnosticos')===(estado.original.diagnoses || []).join(', ')) changes.diagnoses=estado.original.diagnoses || [];
+  const itemsIguales=(a,b,producto)=>a.length===b.length && a.every((x,i)=>x.name===String(b[i].name || '') && Number(x.price)===Number(b[i].price || 0) && (!producto || Number(x.qty)===Number(b[i].qty)));
+  const originalTipo=oldDiscount.tipo || 'monto';
+  const originalValor=originalTipo==='porcentaje'?Number(oldDiscount.valor || 0):Number(estado.original.discount || 0);
+  const cambioCobro=!itemsIguales(treatments,estado.original.treatments || [],false) || !itemsIguales(products,estado.original.products || [],true) || type!==originalTipo || (type!=='none' && value!==originalValor);
+  if(!cambioCobro) ['treatments','products','discount','descuentoDetalle'].forEach(k=>delete changes[k]);
+  if(get('fichaPago')===String(estado.original.payment || '')) delete changes.payment;
+  const p=patients.find(x=>String(x.idPaciente)===String(estado.pacienteId));
+  if(!p || !p.revisionEdicion){error.textContent='Recarga la ficha antes de editar.';error.classList.remove('hidden');return;}
+  const personal={...p.datosEditables,idPaciente:p.idPaciente,revisionEdicion:p.revisionEdicion,nombre:get('fichaNombre'),apellido:get('fichaApellido'),dni:get('fichaDni'),celular:get('fichaCelular'),distrito:get('fichaDistrito'),ocupacion:get('fichaOcupacion'),alergiasEnfermedades:get('fichaAlergias')};
+  const nacimiento=get('fichaNacimiento'), intervencion=get('fichaIntervencion'), detalle=get('fichaIntervencionDetalle');
+  if(nacimiento!==String(p.birthDate || '')) personal.fechaNacimiento=nacimiento;
+  if(intervencion!==String(['Sí','No'].includes(p.previousFaceProcedure)?p.previousFaceProcedure:'') || detalle!==String(p.previousFaceProcedureDetails || '')) { personal.intervencionPrevia=intervencion; personal.detalleIntervencion=detalle; }
+  if(!personal.nombre || !personal.apellido || !/^\d{8}$/.test(personal.dni) || !/^9\d{8}$/.test(personal.celular) || (personal.fechaNacimiento!==undefined && !personal.fechaNacimiento) || (personal.intervencionPrevia!==undefined && (!['Sí','No'].includes(intervencion) || (intervencion==='Sí' && !detalle)))) {error.textContent='Revisa los datos personales y la intervención previa.';error.classList.remove('hidden');return;}
+  const camposPersonales=['nombre','apellido','dni','celular','distrito','ocupacion','alergiasEnfermedades'];
+  const cambioPersonal=camposPersonales.some(k=>personal[k]!==String(p.datosEditables[k] || '')) || personal.fechaNacimiento!==undefined || personal.intervencionPrevia!==undefined;
+  button.disabled=true;button.textContent='Guardando…';
+  let personalGuardado=false;
+  try {
+    if(cambioPersonal){
+      const resultadoPaciente=await enviarApi('actualizarPaciente',{paciente:personal});
+      personalGuardado=true;
+      if(resultadoPaciente.versionEdicion!==2) throw new Error('Actualiza el servidor de pacientes antes de continuar; revisa los datos básicos guardados.');
+      p.revisionEdicion=resultadoPaciente.revisionEdicion;
+      p.datosEditables={nombre:personal.nombre,apellido:personal.apellido,dni:personal.dni,celular:personal.celular,distrito:personal.distrito,ocupacion:personal.ocupacion,sede:personal.sede,comoNosConocio:personal.comoNosConocio,alergiasEnfermedades:personal.alergiasEnfermedades};
+      p.firstName=personal.nombre;p.lastName=personal.apellido;p.name=personal.nombre+' '+personal.apellido;
+      p.dni=personal.dni;p.cell=formatearCelularUI(personal.celular);p.district=personal.distrito || 'No indicado';p.occupation=personal.ocupacion || 'No indicado';p.allergy=personal.alergiasEnfermedades || 'Sin información registrada.';
+      if(personal.fechaNacimiento!==undefined){p.birthDate=nacimiento;p.age=calcularEdadDesdeIso(nacimiento);}
+      if(personal.intervencionPrevia!==undefined){p.previousFaceProcedure=intervencion;p.previousFaceProcedureDetails=detalle;}
+      selectedPatientDni=personal.dni;patientsDataVersion++;refreshPatientLists();renderSelectedPatientProfile();
+    }
+    const result=await enviarApi('guardarAtencion',{idPaciente:estado.pacienteId,edicionAtencion:{id:estado.id,revision:estado.revision,cambios:changes}});
+    if(!result.atencion || String(result.atencion.id)!==estado.id) throw new Error('No se pudo confirmar la edición. Actualiza el servidor.');
+    patientsDataVersion++;
+    const idx=p?.appointments?.findIndex(x=>String(x.id)===estado.id);
+    if(idx>=0){p.appointments[idx]=result.atencion;p.appointments=ordenarAtenciones(p.appointments);p.last=formatDisplayDateShort(p.appointments[0].date);renderSelectedPatientProfile();}
+    showAppointmentDetail(estado.id);toast('Cambios guardados correctamente.');
+  } catch(e){error.textContent=(personalGuardado ? 'Los datos personales se guardaron, pero la atención no se pudo guardar. ' : '')+(e.message || 'No se pudieron guardar los cambios.');error.classList.remove('hidden');}
+  finally{button.disabled=false;button.textContent='Guardar cambios';}
+}
+function imprimirDetalleAtencion(){
+  const ficha=document.getElementById('fichaA4'); if(!ficha) return;
+  ficha.querySelectorAll('.print-value').forEach(el=>el.remove());
+  ficha.querySelectorAll('input,textarea,select').forEach(control=>{
+    const valor=control.tagName==='SELECT' ? control.options[control.selectedIndex]?.textContent : control.type==='date' && control.value ? formatBirthDate(control.value) : control.value;
+    const span=document.createElement('span'); span.className='print-value'; span.textContent=valor || '—';
+    control.insertAdjacentElement('afterend',span);
+  });
+  window.print();
+}
 function closeAppointmentDetailModal(){
+  if(document.getElementById('saveAppointmentDetailButton')?.disabled) return;
+  detalleAtencionActual=null;
   document.getElementById('appointmentDetailModal')?.classList.add('hidden');
   document.body.style.overflow='';
 }
