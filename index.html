@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261208-2"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261208-3"/>
 </head>
 <body>
 <div class="app">
@@ -507,7 +507,7 @@
 
 <div id="appointmentDetailModal" class="prototype-modal hidden">
   <div class="prototype-modal__backdrop" onclick="closeAppointmentDetailModal()"></div>
-  <div class="prototype-modal__card">
+  <div class="prototype-modal__card appointment-sheet-modal">
     <div class="prototype-modal__head">
       <div>
         <div class="eyebrow">ATENCIÓN</div>
@@ -516,8 +516,11 @@
       <button class="prototype-modal__close" type="button" onclick="closeAppointmentDetailModal()">×</button>
     </div>
     <div id="appointmentDetailContent"></div>
+    <p class="ficha-note no-print">Guarda los cambios antes de imprimir si deseas conservarlos en el historial.</p>
     <div class="prototype-modal__actions">
-      <button class="btn dark" type="button" onclick="closeAppointmentDetailModal()">Cerrar</button>
+      <button class="btn light" type="button" onclick="closeAppointmentDetailModal()">Cerrar</button>
+      <button class="btn light" type="button" onclick="imprimirDetalleAtencion()">Imprimir / PDF</button>
+      <button class="btn dark" id="saveAppointmentDetailButton" type="button" onclick="guardarDetalleAtencion()">Guardar cambios</button>
     </div>
   </div>
 </div>
@@ -541,7 +544,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261208-2" defer></script>
+<script src="luna_estetica.js?v=20261208-3" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
