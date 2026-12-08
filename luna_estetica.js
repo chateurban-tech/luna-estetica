@@ -822,7 +822,7 @@ function renderPatientAppointments(p, appts, evolution, diagnosisContent, recomm
             <div><strong>${esc(treatmentNames)}</strong></div>
             <div>${esc(a.specialist || '—')}</div>
             <div>${esc(a.totalText || 'S/ 0.00')}</div>
-            <button class="btn light" type="button" onclick="showAppointmentDetail(${esc(JSON.stringify(String(a.id)))})">Ver</button>
+            <button class="btn history-detail-btn" type="button" onclick="showAppointmentDetail(${esc(JSON.stringify(String(a.id)))})">Ver detalle</button>
           </div>`;
         }).join('')}
         <div class="mobile-history">
@@ -832,7 +832,7 @@ function renderPatientAppointments(p, appts, evolution, diagnosisContent, recomm
               <div class="eyebrow">${esc(dateLabel(a.date)).toUpperCase()}</div>
               <h3>${esc(treatmentNames)}</h3>
               <div class="muted">${esc(a.specialist || '—')} · Total ${esc(a.totalText || 'S/ 0.00')}</div>
-              <button class="btn light" type="button" onclick="showAppointmentDetail(${esc(JSON.stringify(String(a.id)))})">Ver</button>
+              <button class="btn history-detail-btn" type="button" onclick="showAppointmentDetail(${esc(JSON.stringify(String(a.id)))})">Ver detalle</button>
             </div>`;
           }).join('')}
         </div>
