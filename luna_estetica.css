@@ -3859,6 +3859,24 @@ textarea,
 .print-value{display:none}
 @media(max-width:700px){.ficha-grid-3{grid-template-columns:1fr}.ficha-item{grid-template-columns:minmax(0,1fr) 85px 36px}.ficha-item[data-tipo="producto"]{grid-template-columns:minmax(0,1fr) 55px 75px 36px}.ficha-items-head{grid-template-columns:1fr 120px}.ficha-products-head{grid-template-columns:1fr 55px 120px}}
 @page{size:A4 portrait;margin:10mm}
+@media screen{
+  #appointmentDetailModal .prototype-modal__head{justify-content:flex-end;margin-bottom:0}
+  #appointmentDetailModal .prototype-modal__head>div{display:none}
+  #appointmentDetailModal .appointment-sheet-modal{padding:18px 24px}
+  #appointmentDetailModal .ficha-brand{margin-bottom:4px}
+  #appointmentDetailModal .ficha-a4 h2{font-size:21px;margin:0 0 12px}
+  #appointmentDetailModal .ficha-a4 h3{margin:12px 0 7px;padding:6px 9px}
+  #appointmentDetailModal .ficha-grid{gap:8px 10px}
+  #appointmentDetailModal .ficha-personal-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #appointmentDetailModal .ficha-field{gap:3px}
+  #appointmentDetailModal .ficha-field input,#appointmentDetailModal .ficha-field select,#appointmentDetailModal .ficha-item input{min-height:40px;height:40px;padding:7px 9px}
+  #appointmentDetailModal .ficha-field textarea{min-height:50px;padding:7px 9px;resize:vertical}
+}
+@media screen and (max-width:700px){
+  #appointmentDetailModal .appointment-sheet-modal{padding:15px 16px}
+  #appointmentDetailModal .ficha-personal-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media screen and (max-width:420px){#appointmentDetailModal .ficha-personal-grid{grid-template-columns:1fr}}
 @media print{
   body:has(#appointmentDetailModal:not(.hidden))>*{visibility:hidden!important}
   #appointmentDetailModal:not(.hidden),#appointmentDetailModal:not(.hidden) *{visibility:visible!important}
