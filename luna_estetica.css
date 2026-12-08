@@ -3816,3 +3816,17 @@ textarea,
     font-size:10px !important;
   }
 }
+
+/* Registro compacto con selección de sede dentro del formulario. */
+#landing .landing-branch-grid{grid-template-columns:minmax(0, 1fr);max-width:360px}
+.patient-branch-section{margin:16px 0 18px}
+.patient-branch-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.patient-branch-button{min-height:44px;padding:9px 12px;border:1px solid #d8d3cb;border-radius:9px;background:#fff;color:#171715;font:inherit;font-weight:650;cursor:pointer}
+.patient-branch-button.selected{border-color:#b99b6b;background:#d8bf8a;color:#171715}
+.patient-branch-button:focus-visible{outline:3px solid #98733b;outline-offset:2px}
+.patient-branch-message{margin-top:8px;color:#843b2b;font-size:13px}
+#patientBranchRetry{margin-top:8px}
+#patientForm .step[data-step="1"] .form-stack{gap:12px;margin-top:16px}
+#patientForm .step[data-step="1"] h2{margin-bottom:4px}
+#patientForm .step[data-step="1"] .dob-grid{gap:10px}
+@media(max-width:400px){.patient-branch-button{padding:8px 6px;font-size:13px}}
