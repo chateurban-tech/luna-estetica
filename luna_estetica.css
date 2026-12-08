@@ -3833,3 +3833,48 @@ textarea,
 #patientForm .step[data-step="1"] h2{margin-bottom:4px}
 #patientForm .step[data-step="1"] .dob-grid{gap:10px}
 @media(max-width:400px){.patient-branch-button{padding:8px 6px;font-size:13px}}
+
+/* Detalle editable, con ancho de hoja A4 en pantalla. */
+#appointmentDetailModal .appointment-sheet-modal{width:min(900px,100%);max-height:94vh}
+.ficha-a4{width:100%;max-width:210mm;margin:auto;background:#fff;color:#171512}
+.ficha-brand{text-align:center;letter-spacing:.22em;font-size:18px;margin-bottom:8px}
+.ficha-a4 h2{text-align:center;margin:4px 0 18px;font-size:24px}
+.ficha-a4 h3{font-size:16px;margin:18px 0 10px;padding:7px 10px;background:#eee6da;border-radius:5px}
+.ficha-grid{display:grid;gap:9px}
+.ficha-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ficha-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ficha-field{display:flex;flex-direction:column;gap:4px;min-width:0}
+.ficha-field span{font-size:11px;font-weight:700;color:#4c4540}
+.ficha-field input,.ficha-field textarea,.ficha-field select,.ficha-item input{width:100%;min-width:0;padding:8px;border:1px solid #d3d0cc;border-radius:5px;background:#fff;color:#171512;font:inherit;font-size:13px}
+.ficha-field input[readonly]{background:#f7f6f4}
+.ficha-field textarea{resize:vertical}
+.ficha-note{font-size:12px;color:#71675b;margin:8px 0}
+.ficha-item{display:grid;grid-template-columns:minmax(0,1fr) 115px 42px;gap:8px;margin-bottom:6px}
+.ficha-item[data-tipo="producto"]{grid-template-columns:minmax(0,1fr) 85px 115px 42px}
+.ficha-remove{padding:4px!important}
+.ficha-items-head{display:grid;grid-template-columns:1fr 165px;gap:8px;font-size:11px;font-weight:700;margin-bottom:5px}
+.ficha-products-head{grid-template-columns:1fr 85px 165px}
+.ficha-add{font-size:12px;padding:7px 10px;margin-top:2px}
+.ficha-error{margin:12px 0;padding:10px;color:#873b2b;background:#fff1ec;border-radius:6px}
+.print-value{display:none}
+@media(max-width:700px){.ficha-grid-3{grid-template-columns:1fr}.ficha-item{grid-template-columns:minmax(0,1fr) 85px 36px}.ficha-item[data-tipo="producto"]{grid-template-columns:minmax(0,1fr) 55px 75px 36px}.ficha-items-head{grid-template-columns:1fr 120px}.ficha-products-head{grid-template-columns:1fr 55px 120px}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  body:has(#appointmentDetailModal:not(.hidden))>*{visibility:hidden!important}
+  #appointmentDetailModal:not(.hidden),#appointmentDetailModal:not(.hidden) *{visibility:visible!important}
+  #appointmentDetailModal:not(.hidden){position:absolute!important;inset:0!important;display:block!important;background:white!important;padding:0!important;overflow:visible!important}
+  #appointmentDetailModal .prototype-modal__backdrop,#appointmentDetailModal .prototype-modal__head,#appointmentDetailModal .prototype-modal__actions,#appointmentDetailModal .no-print,#appointmentDetailModal .ficha-remove,#appointmentDetailModal .ficha-error{display:none!important}
+  #appointmentDetailModal .appointment-sheet-modal{position:static!important;width:100%!important;max-height:none!important;overflow:visible!important;padding:0!important;border:0!important;box-shadow:none!important}
+  .ficha-a4{max-width:none!important;font-size:9pt!important}
+  .ficha-a4 h2{font-size:15pt!important;margin:2mm 0!important}
+  .ficha-a4 h3{font-size:10pt!important;margin:2mm 0 1mm!important;padding:1mm 2mm!important;break-after:avoid}
+  .ficha-brand{font-size:11pt!important;margin:0!important}
+  .ficha-grid{gap:1mm!important}.ficha-grid-2{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ficha-grid-3{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .ficha-field{gap:0!important;break-inside:avoid}.ficha-field span{font-size:7pt!important}
+  .ficha-a4 input,.ficha-a4 textarea,.ficha-a4 select{display:none!important}
+  .ficha-a4 .print-value{display:block!important;font-size:8pt!important;white-space:pre-wrap;overflow-wrap:anywhere;border-bottom:1px solid #ddd;min-height:5mm;padding:1mm}
+  .ficha-field input,.ficha-field select,.ficha-item input{padding:1mm!important;border:0!important;border-bottom:1px solid #ccc!important;font-size:8pt!important;background:white!important}
+  .ficha-field textarea{padding:1mm!important;border:0!important;border-bottom:1px solid #ccc!important;font-size:8pt!important;resize:none!important;overflow:visible!important;min-height:9mm!important}
+  .ficha-item{grid-template-columns:minmax(0,1fr) 25mm!important;gap:2mm!important;margin:0!important;break-inside:avoid}.ficha-item[data-tipo="producto"]{grid-template-columns:minmax(0,1fr) 15mm 25mm!important}
+  .ficha-items-head{grid-template-columns:1fr 25mm!important;font-size:7pt!important}.ficha-products-head{grid-template-columns:1fr 15mm 25mm!important}
+}
