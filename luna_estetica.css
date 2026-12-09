@@ -2322,6 +2322,11 @@ textarea,
 
 /* Ficha del paciente: datos e historial en una sola vista. */
 .staff-loading{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:20px 8px;color:#eee;text-align:center}
+.handoff-atencion{margin:0 0 18px;text-align:center;color:#70665a;font-size:12px}
+.handoff-atencion .btn{width:100%;min-height:48px;background:#b99b6b;color:#171512;font-weight:700;border:1px solid #a88a5b}
+.handoff-atencion div{margin-top:6px}
+.pending-badge{display:inline-block;margin-top:4px;padding:4px 8px;border-radius:5px;background:#fff0d7;color:#714b15;font-size:12px;font-weight:700}
+.ficha-pending{display:block;margin:0 auto 12px;text-align:center}
 .staff-spinner{width:34px;height:34px;border:3px solid rgba(190,161,112,.25);border-top-color:#bea170;border-radius:50%;animation:staff-spin .8s linear infinite}
 .staff-retry{border:1px solid #b79b70;border-radius:8px;background:transparent;color:#fff;padding:10px 18px;min-height:44px;cursor:pointer}
 @keyframes staff-spin{to{transform:rotate(360deg)}}
