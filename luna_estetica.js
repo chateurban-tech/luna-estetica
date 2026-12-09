@@ -464,7 +464,9 @@ function showAdmin(page='home'){
    const crumb = document.querySelector('#appointment .admin-top .muted');
    if(p && crumb) crumb.textContent = `${p.name} / Nueva atención`;
    resetAppointmentForm();
+   cargarDatosSeccion('appointment');
  }
+ if(page==='agenda' || page==='settings') cargarDatosSeccion(page);
  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
  const key = page==='profile' ? 'patients'
            : page==='appointment' ? 'appointments'
@@ -914,6 +916,7 @@ function agregarItemFicha(tipo) {
   document.getElementById(tipo === 'producto' ? 'fichaProductos' : 'fichaTratamientos').insertAdjacentHTML('beforeend', filaFichaItem({qty:1, price:0}, tipo));
 }
 function showAppointmentDetail(id){
+  asegurarCatalogoServicios().then(actualizarCatalogoFicha).catch(()=>toast('No se pudo cargar el catálogo. Vuelve a abrir la ficha para reintentar.'));
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   const a=p?.appointments?.find(x=>String(x.id)===String(id));
   if(!a){toast('No se encontró la atención.');return}
@@ -1156,6 +1159,7 @@ async function savePatientEdit(){
 }
 
 function openAllPatientsModal(){
+  if(!patientsLoaded){toast('La lista de pacientes aún no está disponible.');return;}
   const el=document.getElementById('allPatientsList');
   if(el){
     el.innerHTML=patients.map(patientHtml).join('');
@@ -1172,6 +1176,7 @@ function closeAllPatientsModal(){
 function renderSearch(){
  const q=document.getElementById('searchInput').value.toLowerCase().trim();
  const el=document.getElementById('searchResults'); if(!q){el.innerHTML='';return}
+ if(!patientsLoaded){el.innerHTML='<div class="empty">La lista de pacientes aún no está disponible.</div>';return}
  const norm=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
  const nq=norm(q);
  const found=patients.filter(p=>norm(`${p.name} ${p.dni} ${p.cell}`).includes(nq));
@@ -1364,6 +1369,9 @@ function resetAppointmentForm(){
 
 async function saveAppointment(){
   if (savingAppointment) return;
+  if(!branchesLoaded || !paymentMethodsLoaded || !servicesCatalogLoaded || !promotionsLoaded){
+    toast('Espera a que carguen los datos de la atención o pulsa Reintentar.'); return;
+  }
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   if(!p){toast('No se encontró al paciente.');return}
 
@@ -1621,6 +1629,41 @@ let diagnostics = [
 let treatmentsCatalog = [];
 let productsCatalog = [];
 let servicesCatalogLoaded = false;
+let servicesCatalogPromise = null;
+let promotionsLoaded = false;
+let promotionsPromise = null;
+
+function asegurarCatalogoServicios(){
+  if(servicesCatalogLoaded) return Promise.resolve();
+  if(!servicesCatalogPromise) servicesCatalogPromise=cargarCatalogoServicios().finally(()=>{servicesCatalogPromise=null});
+  return servicesCatalogPromise;
+}
+function asegurarPromociones(){
+  if(promotionsLoaded) return Promise.resolve();
+  if(!promotionsPromise) promotionsPromise=cargarPromociones().finally(()=>{promotionsPromise=null});
+  return promotionsPromise;
+}
+function actualizarCatalogoFicha(){
+  document.querySelectorAll('#appointmentDetailContent .ficha-item').forEach(row=>{
+    const select=row.querySelector('.item-name');
+    const catalogo=row.dataset.tipo==='producto'?productsCatalog:treatmentsCatalog;
+    catalogo.filter(x=>x.active).forEach(x=>{
+      if([...select.options].some(o=>o.value===String(x.id))) return;
+      const opcion=document.createElement('option'); opcion.value=String(x.id); opcion.textContent=x.name; select.appendChild(opcion);
+    });
+  });
+}
+async function cargarDatosSeccion(seccion){
+  const tareas=seccion==='appointment' ? [cargarSedesDesdeApi, cargarMediosPagoDesdeApi, asegurarCatalogoServicios, asegurarPromociones] :
+    seccion==='settings' ? [cargarSedesDesdeApi, cargarMediosPagoDesdeApi, cargarEstadosCitaDesdeApi, asegurarCatalogoServicios, asegurarPromociones] : [cargarEstadosCitaDesdeApi];
+  const estado=seccion==='appointment' ? document.getElementById('appointmentLoadStatus') : null;
+  if(estado) estado.textContent='Cargando datos para la atención…';
+  const resultados=await Promise.allSettled(tareas.map(fn=>fn()));
+  if(resultados.some(r=>r.status==='rejected')) {
+    if(estado) estado.innerHTML='No se pudieron cargar algunos datos. <button type="button" class="btn light" onclick="cargarDatosSeccion(\'appointment\')">Reintentar</button>';
+    else toast('No se pudieron cargar algunos datos. Vuelve a abrir la sección para reintentar.');
+  } else if(estado) estado.textContent='';
+}
 
 async function cargarCatalogoServicios() {
   const resultado = await enviarApi('listarCatalogoServicios');
@@ -1727,6 +1770,9 @@ function renderBranchSelectors(){
 
     if(activeBranches.some(s => s.name === previous)){
       appointment.value = previous;
+    } else {
+      const paciente=patients.find(p=>String(p.dni)===String(selectedPatientDni));
+      if(paciente && activeBranches.some(s=>s.name===paciente.branch)) appointment.value=paciente.branch;
     }
   }
 
@@ -1957,9 +2003,7 @@ async function showStaffSelector(){
 
   if(box){
     box.innerHTML = `
-      <div class="muted" style="padding:12px 0">
-        Cargando especialistas...
-      </div>`;
+      <div class="staff-loading" role="status"><span class="staff-spinner" aria-hidden="true"></span><span>Cargando especialistas…</span></div>`;
   }
 
   try{
@@ -1970,9 +2014,7 @@ async function showStaffSelector(){
 
     if(box){
       box.innerHTML = `
-        <div class="muted" style="padding:12px 0">
-          No se pudieron cargar los especialistas.
-        </div>`;
+        <div class="staff-loading" role="status">No se pudieron cargar los especialistas.<button type="button" class="staff-retry" onclick="showStaffSelector()">Reintentar</button></div>`;
     }
 
     toast(
@@ -1990,6 +2032,21 @@ function selectStaff(name){
   selectedStaff = name;
   closeStaffSelector();
   showAdmin('home');
+  cargarPacientesPersonal();
+}
+
+async function cargarPacientesPersonal(){
+  const estado=document.getElementById('patientLoadStatus');
+  if(!patientsLoaded && estado) {
+    estado.textContent='Cargando pacientes…';
+    const birthdays=document.getElementById('upcomingBirthdays');
+    if(birthdays) birthdays.textContent='Cargando cumpleaños…';
+  }
+  try { await cargarPacientesDesdeApi(); if(estado) estado.innerHTML=''; }
+  catch(error){
+    if(estado) estado.innerHTML='No se pudieron cargar los pacientes. <button type="button" class="btn light" onclick="cargarPacientesPersonal()">Reintentar</button>';
+    const birthdays=document.getElementById('upcomingBirthdays'); if(birthdays) birthdays.textContent='No se pudieron cargar los cumpleaños.';
+  }
 }
 
 function renderAppointmentSpecialists(){
@@ -2439,6 +2496,7 @@ function closeConsentModal(){
 async function cargarPromociones() {
   const resultado = await enviarApi('listarPromociones');
   promotions = Array.isArray(resultado.promociones) ? resultado.promociones : [];
+  promotionsLoaded = true;
   renderPromotions();
 }
 
@@ -2824,46 +2882,3 @@ document.addEventListener('visibilitychange', () => {
   if (!document.hidden) actualizarFechaActual();
 });
 
-cargarEspecialistasDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar los especialistas:',
-    error
-  );
-});
-
-cargarPacientesDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar los pacientes:',
-    error
-  );
-});
-
-cargarSedesDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar las sedes:',
-    error
-  );
-});
-
-cargarMediosPagoDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar los medios de pago:',
-    error
-  );
-});
-
-cargarEstadosCitaDesdeApi().catch(error => {
-  console.warn(
-    'No se pudieron precargar los estados de cita:',
-    error
-  );
-});
-
-cargarCatalogoServicios().catch(error => {
-  console.warn('No se pudo cargar el catálogo de tratamientos y productos:', error);
-  toast('No se pudo cargar el catálogo de tratamientos y productos.');
-});
-
-cargarPromociones().catch(error => {
-  console.warn('No se pudieron cargar las promociones:', error);
-});
