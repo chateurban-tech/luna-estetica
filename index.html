@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261209-2"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261209-3"/>
 </head>
 <body>
 <div class="app">
@@ -425,6 +425,8 @@
 
           <div class="form-card card"><h3>Tratamientos</h3><div id="treatments"></div><button class="add-row" onclick="addTreatment()">+ Agregar tratamiento</button></div>
 
+          <div class="handoff-atencion"><button id="sendReceptionButton" class="btn" type="button" onclick="saveAppointment('pendiente_cobro')">Guardar y pasar a recepción</button><div>La atención quedará pendiente de cobro.</div></div>
+
           <div class="form-card card"><h3>Productos comprados</h3><div id="products"></div><button class="add-row" onclick="addProduct()">+ Agregar producto</button></div>
 
           <div class="form-card card"><h3>Seguimiento</h3><div class="reco-type"><button id="dateMode" class="active" onclick="setNextMode('date')">Fecha específica</button><button id="approxMode" onclick="setNextMode('approx')">Aproximada</button></div><div id="nextDate"><label>PRÓXIMA CITA RECOMENDADA</label><input id="appointmentNextDate" type="date" value=""/></div><div id="nextApprox" class="hidden"><label>RECOMENDACIÓN APROXIMADA</label><input id="appointmentNextApprox" placeholder="Ej. En 4 semanas"/></div></div>
@@ -524,6 +526,7 @@
       <button class="btn light" type="button" onclick="closeAppointmentDetailModal()">Cerrar</button>
       <button class="btn light" type="button" onclick="imprimirDetalleAtencion()">Imprimir / PDF</button>
       <button class="btn dark" id="saveAppointmentDetailButton" type="button" onclick="guardarDetalleAtencion()">Guardar cambios</button>
+      <button class="btn dark hidden" id="finalizeAppointmentDetailButton" type="button" onclick="guardarDetalleAtencion(true)">Finalizar atención</button>
     </div>
   </div>
 </div>
@@ -547,7 +550,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261209-1" defer></script>
+<script src="luna_estetica.js?v=20261209-3" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
