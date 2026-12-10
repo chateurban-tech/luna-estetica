@@ -908,8 +908,14 @@ function filaFichaItem(item, tipo) {
 function confirmarQuitarItemFicha(boton){
   const fila=boton.closest('.ficha-item');
   const tipo=fila.dataset.tipo==='producto'?'producto':'tratamiento';
-  if(!window.confirm(`¿Quitar este ${tipo} de la atención? El cambio se aplicará al guardar.`)) return;
-  fila.remove();actualizarTotalFicha();
+  const dialogo=document.getElementById('confirmarQuitarFicha');
+  const seleccion=fila.querySelector('.item-name');
+  const nombre=seleccion.value ? seleccion.options[seleccion.selectedIndex].textContent.replace(/ \(registrado\)$/, '') : '';
+  document.getElementById('tituloQuitarFicha').textContent=`¿Quitar ${tipo}?`;
+  document.getElementById('textoQuitarFicha').textContent=nombre ? `¿Deseas quitar ${nombre} de esta atención?` : `¿Deseas quitar este ${tipo} de la atención?`;
+  dialogo.returnValue='cancelar';
+  dialogo.onclose=()=>{if(dialogo.returnValue==='quitar' && fila.isConnected){fila.remove();actualizarTotalFicha();} else if(boton.isConnected) boton.focus();};
+  dialogo.showModal();
 }
 function diagnosticosFichaHtml(anteriores){
   const lista=[...new Set([...diagnoses,...anteriores])];
@@ -949,7 +955,7 @@ function showAppointmentDetail(id){
   const a=p?.appointments?.find(x=>String(x.id)===String(id));
   if(!a){toast('No se encontró la atención.');return}
   detalleAtencionActual = { pacienteId:p.idPaciente, id:String(a.id), revision:JSON.stringify(a), original:JSON.parse(JSON.stringify(a)) };
-  document.getElementById('finalizeAppointmentDetailButton').classList.toggle('hidden',a.estadoAtencion!=='pendiente_cobro');
+  document.getElementById('fichaEstadoGuardado').classList.toggle('hidden',a.estadoAtencion!=='pendiente_cobro');
   const d = a.descuentoDetalle || {tipo:'monto', valor:Number(a.discount || 0)};
   const tipoDescuento = ['none','monto','porcentaje'].includes(d.tipo) ? d.tipo : 'monto';
   const content=document.getElementById('appointmentDetailContent');
@@ -966,13 +972,10 @@ function showAppointmentDetail(id){
       <label class="ficha-field"><span>Observaciones</span><textarea id="fichaObservaciones" rows="2">${esc(a.observations || '')}</textarea></label></div>
     <h3>Tratamientos</h3><div class="ficha-items-head"><span>Nombre</span><span>Precio (S/)</span></div><div id="fichaTratamientos">${(a.treatments || []).map(x=>filaFichaItem(x,'tratamiento')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('tratamiento')">+ Agregar tratamiento</button>
     <h3>Productos</h3><div class="ficha-items-head ficha-products-head"><span>Nombre</span><span>Cantidad</span><span>Precio unitario (S/)</span></div><div id="fichaProductos">${(a.products || []).map(x=>filaFichaItem(x,'producto')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('producto')">+ Agregar producto</button>
-    <h3>Pago y seguimiento</h3><div class="ficha-grid ficha-grid-2"><label class="ficha-field"><span>Medio de pago</span><select id="fichaPago"></select></label><label class="ficha-field"><span>Tipo de descuento</span><select id="fichaDescuentoTipo" onchange="cambiarDescuentoFicha()"><option value="none" ${tipoDescuento==='none'?'selected':''}>Sin descuento</option><option value="monto" ${tipoDescuento==='monto'?'selected':''}>Monto (S/)</option><option value="porcentaje" ${tipoDescuento==='porcentaje'?'selected':''}>Porcentaje (%)</option></select></label>${campoFicha('Descuento','fichaDescuento',tipoDescuento==='porcentaje'?d.valor:(a.discount || 0),'number','min="0" step="0.01" oninput="actualizarTotalFicha()"')}${campoFicha('Total (S/)','fichaTotal',a.totalText || 'S/ 0.00','text','readonly')}<label class="ficha-field"><span>Tipo de próxima cita</span><select id="fichaProximaTipo" onchange="cambiarTipoProximaFicha()"><option value="date" ${a.nextMode!=='approx'?'selected':''}>Fecha específica</option><option value="approx" ${a.nextMode==='approx'?'selected':''}>Aproximada</option></select></label>${campoFicha('Próxima cita','fichaProxima',a.nextRecommendation || '',a.nextMode==='approx'?'text':'date')}</div>
+    <h3>Pago y seguimiento</h3><div class="ficha-grid ficha-grid-2"><label class="ficha-field"><span>Medio de pago</span><select id="fichaPago"></select></label><label class="ficha-field"><span>Tipo de descuento</span><select id="fichaDescuentoTipo" onchange="cambiarDescuentoFicha()"><option value="none" ${tipoDescuento==='none'?'selected':''}>Sin descuento</option><option value="monto" ${tipoDescuento==='monto'?'selected':''}>Monto (S/)</option><option value="porcentaje" ${tipoDescuento==='porcentaje'?'selected':''}>Porcentaje (%)</option></select></label>${campoFicha('Descuento','fichaDescuento',tipoDescuento==='porcentaje'?d.valor:(a.discount || 0),'number','min="0" step="0.01" oninput="actualizarTotalFicha()"')}${campoFicha('Total (S/)','fichaTotal',a.totalText || 'S/ 0.00','text','readonly')}<label class="ficha-field ficha-proxima"><span>Próxima cita</span><input id="fichaProxima" type="text" value="${esc(proximaCitaVisible(a))}" placeholder="DD/MM/AAAA o aproximada, ej. en 4 semanas"></label></div>
     <div id="fichaError" class="ficha-error hidden" role="alert"></div>
   </div>`;
   content.oninput = actualizarTotalFicha;
-  detalleAtencionActual.proximaTipo = a.nextMode==='approx' ? 'approx' : 'date';
-  detalleAtencionActual.proximas = {date:'', approx:''};
-  detalleAtencionActual.proximas[detalleAtencionActual.proximaTipo] = a.nextRecommendation || '';
   renderPagoFicha(a.payment || '');
   cargarMediosPagoDesdeApi().then(()=>renderPagoFicha()).catch(()=>{});
   document.getElementById('fichaDescuento').disabled = tipoDescuento==='none';
@@ -1015,31 +1018,37 @@ function actualizarTotalFicha(){
   const discount=type==='porcentaje'?subtotal*value/100:type==='monto'?value:0;
   total.value='S/ '+Math.max(0,subtotal-discount).toFixed(2);
 }
-function cambiarTipoProximaFicha(){
-  const campo=document.getElementById('fichaProxima');
-  const estado=detalleAtencionActual;
-  const nuevo=document.getElementById('fichaProximaTipo').value;
-  estado.proximas[estado.proximaTipo]=campo.value;
-  campo.type=nuevo==='date'?'date':'text';
-  campo.value=estado.proximas[nuevo] || '';
-  estado.proximaTipo=nuevo;
+function proximaCitaVisible(a){
+  const valor=String(a.nextRecommendation || '');
+  return a.nextMode==='date' && /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor.slice(8,10)+'/'+valor.slice(5,7)+'/'+valor.slice(0,4) : valor;
 }
-async function guardarDetalleAtencion(finalizar=false){
+function interpretarProximaCita(valor){
+  const texto=valor.trim();
+  if(!texto) return {nextMode:'date',nextRecommendation:''};
+  let partes=texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  let iso=partes ? `${partes[3]}-${partes[2]}-${partes[1]}` : (/^\d{4}-\d{2}-\d{2}$/.test(texto) ? texto : '');
+  if(iso){const fecha=new Date(iso+'T00:00:00Z');if(Number.isNaN(fecha.getTime()) || fecha.toISOString().slice(0,10)!==iso) throw new Error('La fecha de próxima cita no es válida.');return {nextMode:'date',nextRecommendation:iso};}
+  if(/^\d{1,4}[\/-]\d/.test(texto)) throw new Error('Escribe la fecha como DD/MM/AAAA o una indicación aproximada.');
+  return {nextMode:'approx',nextRecommendation:texto};
+}
+async function guardarDetalleAtencion(){
   const estado=detalleAtencionActual; if(!estado) return;
   const button=document.getElementById('saveAppointmentDetailButton'); if(button.disabled) return;
-  const finalizeButton=document.getElementById('finalizeAppointmentDetailButton');
   const get=id=>document.getElementById(id).value.trim();
   const treatments=itemsFicha('#fichaTratamientos',estado.original.treatments);
   const products=itemsFicha('#fichaProductos',estado.original.products);
   const type=get('fichaDescuentoTipo'), value=Number(get('fichaDescuento'));
   const error=document.getElementById('fichaError'); error.classList.add('hidden');
-  if(finalizar && !get('fichaPago')) {error.textContent='Selecciona un medio de pago para finalizar.';error.classList.remove('hidden');return;}
+  const finalizar=estado.original.estadoAtencion==='pendiente_cobro' && !!get('fichaPago');
   if(!get('fichaFecha') || !Number.isFinite(value) || value<0 || (type==='porcentaje' && value>100) || [...treatments,...products].some(x=>!x.name || !Number.isFinite(x.price) || x.price<0) || products.some(x=>!Number.isInteger(x.qty)||x.qty<1)) {error.textContent='Revisa la fecha, los productos, precios y descuento.';error.classList.remove('hidden');return;}
   const subtotal=treatments.reduce((s,x)=>s+x.price,0)+products.reduce((s,x)=>s+x.price*x.qty,0);
   if(type==='monto' && value>Math.round(subtotal*100)/100){error.textContent='El descuento no puede ser mayor que el subtotal.';error.classList.remove('hidden');return;}
   const oldDiscount=estado.original.descuentoDetalle || {};
   const unchanged=oldDiscount.tipo===type && Number(oldDiscount.valor)===value;
-  const changes={date:get('fichaFecha'),branch:get('fichaSede'),specialist:get('fichaEspecialista'),diagnoses:obtenerDiagnosticosFicha(estado),observations:get('fichaObservaciones'),treatments,products,payment:get('fichaPago'),discount:type==='monto'?value:0,descuentoDetalle:{tipo:type,valor:type==='none'?0:value,nombre:unchanged?oldDiscount.nombre || '':'',promocionId:unchanged?oldDiscount.promocionId || '':''},nextMode:get('fichaProximaTipo'),nextRecommendation:get('fichaProxima')};
+  const changes={date:get('fichaFecha'),branch:get('fichaSede'),specialist:get('fichaEspecialista'),diagnoses:obtenerDiagnosticosFicha(estado),observations:get('fichaObservaciones'),treatments,products,payment:get('fichaPago'),discount:type==='monto'?value:0,descuentoDetalle:{tipo:type,valor:type==='none'?0:value,nombre:unchanged?oldDiscount.nombre || '':'',promocionId:unchanged?oldDiscount.promocionId || '':''}};
+  if(get('fichaProxima')!==proximaCitaVisible(estado.original).trim()) {
+    try {Object.assign(changes,interpretarProximaCita(get('fichaProxima')));} catch(e){error.textContent=e.message;error.classList.remove('hidden');return;}
+  }
   const rutinaUnificada=document.getElementById('fichaRutinaUnificada').value.replace(/\r\n?/g,'\n');
   if(rutinaUnificada!==combinarRutinaRecomendaciones(estado.original)) {
     changes.routine=rutinaUnificada;
@@ -1061,7 +1070,7 @@ async function guardarDetalleAtencion(finalizar=false){
   if(!personal.nombre || !personal.apellido || !/^\d{8}$/.test(personal.dni) || !/^9\d{8}$/.test(personal.celular) || (personal.fechaNacimiento!==undefined && !personal.fechaNacimiento) || (personal.intervencionPrevia!==undefined && (!['Sí','No'].includes(intervencion) || (intervencion==='Sí' && !detalle)))) {error.textContent='Revisa los datos personales y la intervención previa.';error.classList.remove('hidden');return;}
   const camposPersonales=['nombre','apellido','dni','celular','distrito','ocupacion','alergiasEnfermedades'];
   const cambioPersonal=camposPersonales.some(k=>personal[k]!==String(p.datosEditables[k] || '')) || personal.fechaNacimiento!==undefined || personal.intervencionPrevia!==undefined;
-  button.disabled=true; finalizeButton.disabled=true; (finalizar ? finalizeButton : button).textContent='Guardando…';
+  button.disabled=true; button.textContent='Guardando…';
   let personalGuardado=false;
   try {
     try { await enviarApi('guardarAtencion', { verificarEdicionAtencion: true }); }
@@ -1085,7 +1094,7 @@ async function guardarDetalleAtencion(finalizar=false){
     if(idx>=0){p.appointments[idx]=result.atencion;p.appointments=ordenarAtenciones(p.appointments);p.last=formatDisplayDateShort(p.appointments[0].date);renderSelectedPatientProfile();}
     showAppointmentDetail(estado.id);mostrarAvisoFichaGuardada();
   } catch(e){error.textContent=(personalGuardado ? 'Los datos personales se guardaron, pero la atención no se pudo guardar. ' : '')+(e.message || 'No se pudieron guardar los cambios.');error.classList.remove('hidden');}
-  finally{button.disabled=false;button.textContent='Guardar cambios';finalizeButton.disabled=false;finalizeButton.textContent='Finalizar atención';}
+  finally{button.disabled=false;button.textContent='Guardar cambios';}
 }
 function imprimirDetalleAtencion(){
   const ficha=document.getElementById('fichaA4'); if(!ficha) return;
