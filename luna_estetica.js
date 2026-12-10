@@ -894,6 +894,33 @@ function mostrarAvisoFichaGuardada() {
 function campoFicha(label, id, value, type='text', options='') {
   return `<label class="ficha-field"><span>${esc(label)}</span><input id="${id}" type="${type}" value="${esc(value ?? '')}" ${options}></label>`;
 }
+function fechaCalendarioLarga(valor){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(valor || '')) return '';
+  const fecha=new Date(valor+'T12:00:00Z');
+  if(Number.isNaN(fecha.getTime()) || fecha.toISOString().slice(0,10)!==valor) return '';
+  const texto=new Intl.DateTimeFormat('es-PE',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}).format(fecha);
+  return texto.charAt(0).toUpperCase()+texto.slice(1);
+}
+function actualizarResumenCalendario(input){
+  const bloque=input.closest('.calendario-luna'); if(!bloque) return;
+  const resumen=bloque.querySelector('.calendario-luna-fecha');
+  if(resumen) resumen.textContent=fechaCalendarioLarga(input.value);
+}
+function prepararCalendarios(raiz=document){
+  raiz.querySelectorAll('input[type="date"]').forEach(input=>{
+    if(input.closest('.calendario-luna')) return;
+    const recomendado=['appointmentNextDate','fichaProxima'].includes(input.id);
+    const bloque=document.createElement('div');bloque.className='calendario-luna'+(recomendado?' calendario-luna-recomendado':'');
+    const linea=document.createElement('div');linea.className='calendario-luna-linea';
+    const icono=document.createElement('span');icono.className='calendario-luna-icono';icono.setAttribute('aria-hidden','true');icono.textContent='▦';
+    input.parentNode.insertBefore(bloque,input);bloque.appendChild(linea);linea.append(icono,input);
+    const resumen=document.createElement('div');resumen.className='calendario-luna-fecha';resumen.setAttribute('aria-live','polite');bloque.appendChild(resumen);
+    if(recomendado){const nota=document.createElement('div');nota.className='calendario-luna-nota';nota.textContent='Fecha recomendada · Aún no es una cita confirmada';bloque.appendChild(nota);}
+    input.addEventListener('input',()=>actualizarResumenCalendario(input));
+    input.addEventListener('change',()=>actualizarResumenCalendario(input));
+    actualizarResumenCalendario(input);
+  });
+}
 function filaFichaItem(item, tipo) {
   const producto = tipo === 'producto';
   const catalogo = producto ? productsCatalog : treatmentsCatalog;
@@ -972,10 +999,11 @@ function showAppointmentDetail(id){
       <label class="ficha-field"><span>Observaciones</span><textarea id="fichaObservaciones" rows="2">${esc(a.observations || '')}</textarea></label></div>
     <h3>Tratamientos</h3><div class="ficha-items-head"><span>Nombre</span><span>Precio (S/)</span></div><div id="fichaTratamientos">${(a.treatments || []).map(x=>filaFichaItem(x,'tratamiento')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('tratamiento')">+ Agregar tratamiento</button>
     <h3>Productos</h3><div class="ficha-items-head ficha-products-head"><span>Nombre</span><span>Cantidad</span><span>Precio unitario (S/)</span></div><div id="fichaProductos">${(a.products || []).map(x=>filaFichaItem(x,'producto')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('producto')">+ Agregar producto</button>
-    <h3>Pago y seguimiento</h3><div class="ficha-grid ficha-grid-2"><label class="ficha-field"><span>Medio de pago</span><select id="fichaPago"></select></label><label class="ficha-field"><span>Tipo de descuento</span><select id="fichaDescuentoTipo" onchange="cambiarDescuentoFicha()"><option value="none" ${tipoDescuento==='none'?'selected':''}>Sin descuento</option><option value="monto" ${tipoDescuento==='monto'?'selected':''}>Monto (S/)</option><option value="porcentaje" ${tipoDescuento==='porcentaje'?'selected':''}>Porcentaje (%)</option></select></label>${campoFicha('Descuento','fichaDescuento',tipoDescuento==='porcentaje'?d.valor:(a.discount || 0),'number','min="0" step="0.01" oninput="actualizarTotalFicha()"')}${campoFicha('Total (S/)','fichaTotal',a.totalText || 'S/ 0.00','text','readonly')}<label class="ficha-field ficha-proxima"><span>Próxima cita</span><input id="fichaProxima" type="text" value="${esc(proximaCitaVisible(a))}" placeholder="DD/MM/AAAA o aproximada, ej. en 4 semanas"></label></div>
+    <h3>Pago y seguimiento</h3><div class="ficha-grid ficha-grid-2"><label class="ficha-field"><span>Medio de pago</span><select id="fichaPago"></select></label><label class="ficha-field"><span>Tipo de descuento</span><select id="fichaDescuentoTipo" onchange="cambiarDescuentoFicha()"><option value="none" ${tipoDescuento==='none'?'selected':''}>Sin descuento</option><option value="monto" ${tipoDescuento==='monto'?'selected':''}>Monto (S/)</option><option value="porcentaje" ${tipoDescuento==='porcentaje'?'selected':''}>Porcentaje (%)</option></select></label>${campoFicha('Descuento','fichaDescuento',tipoDescuento==='porcentaje'?d.valor:(a.discount || 0),'number','min="0" step="0.01" oninput="actualizarTotalFicha()"')}${campoFicha('Total (S/)','fichaTotal',a.totalText || 'S/ 0.00','text','readonly')}<div class="ficha-proxima"><label class="ficha-field"><span>Próxima cita</span><input id="fichaProxima" type="date" value="${esc(fechaProximaEditable(a))}"></label>${a.nextRecommendation && !fechaProximaEditable(a) ? `<p class="ficha-note">Indicación anterior: ${esc(a.nextRecommendation)}. Se conservará si no eliges una fecha.</p><label class="ficha-note"><input id="fichaQuitarProximaAnterior" type="checkbox"> Quitar indicación anterior</label>` : ''}</div></div>
     <div id="fichaError" class="ficha-error hidden" role="alert"></div>
   </div>`;
   content.oninput = actualizarTotalFicha;
+  prepararCalendarios(content);
   renderPagoFicha(a.payment || '');
   cargarMediosPagoDesdeApi().then(()=>renderPagoFicha()).catch(()=>{});
   document.getElementById('fichaDescuento').disabled = tipoDescuento==='none';
@@ -1018,18 +1046,11 @@ function actualizarTotalFicha(){
   const discount=type==='porcentaje'?subtotal*value/100:type==='monto'?value:0;
   total.value='S/ '+Math.max(0,subtotal-discount).toFixed(2);
 }
-function proximaCitaVisible(a){
+function fechaProximaEditable(a){
   const valor=String(a.nextRecommendation || '');
-  return a.nextMode==='date' && /^\d{4}-\d{2}-\d{2}$/.test(valor) ? valor.slice(8,10)+'/'+valor.slice(5,7)+'/'+valor.slice(0,4) : valor;
-}
-function interpretarProximaCita(valor){
-  const texto=valor.trim();
-  if(!texto) return {nextMode:'date',nextRecommendation:''};
-  let partes=texto.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  let iso=partes ? `${partes[3]}-${partes[2]}-${partes[1]}` : (/^\d{4}-\d{2}-\d{2}$/.test(texto) ? texto : '');
-  if(iso){const fecha=new Date(iso+'T00:00:00Z');if(Number.isNaN(fecha.getTime()) || fecha.toISOString().slice(0,10)!==iso) throw new Error('La fecha de próxima cita no es válida.');return {nextMode:'date',nextRecommendation:iso};}
-  if(/^\d{1,4}[\/-]\d/.test(texto)) throw new Error('Escribe la fecha como DD/MM/AAAA o una indicación aproximada.');
-  return {nextMode:'approx',nextRecommendation:texto};
+  if(a.nextMode!=='date' || !/^\d{4}-\d{2}-\d{2}$/.test(valor)) return '';
+  const fecha=new Date(valor+'T00:00:00Z');
+  return !Number.isNaN(fecha.getTime()) && fecha.toISOString().slice(0,10)===valor ? valor : '';
 }
 async function guardarDetalleAtencion(){
   const estado=detalleAtencionActual; if(!estado) return;
@@ -1046,8 +1067,11 @@ async function guardarDetalleAtencion(){
   const oldDiscount=estado.original.descuentoDetalle || {};
   const unchanged=oldDiscount.tipo===type && Number(oldDiscount.valor)===value;
   const changes={date:get('fichaFecha'),branch:get('fichaSede'),specialist:get('fichaEspecialista'),diagnoses:obtenerDiagnosticosFicha(estado),observations:get('fichaObservaciones'),treatments,products,payment:get('fichaPago'),discount:type==='monto'?value:0,descuentoDetalle:{tipo:type,valor:type==='none'?0:value,nombre:unchanged?oldDiscount.nombre || '':'',promocionId:unchanged?oldDiscount.promocionId || '':''}};
-  if(get('fichaProxima')!==proximaCitaVisible(estado.original).trim()) {
-    try {Object.assign(changes,interpretarProximaCita(get('fichaProxima')));} catch(e){error.textContent=e.message;error.classList.remove('hidden');return;}
+  const fechaProxima=get('fichaProxima');
+  const quitarProxima=document.getElementById('fichaQuitarProximaAnterior')?.checked;
+  if(quitarProxima && fechaProxima){error.textContent='Elige una fecha o marca quitar la indicación anterior, pero no ambas opciones.';error.classList.remove('hidden');return;}
+  if(fechaProxima!==fechaProximaEditable(estado.original) || quitarProxima) {
+    changes.nextMode='date'; changes.nextRecommendation=fechaProxima;
   }
   const rutinaUnificada=document.getElementById('fichaRutinaUnificada').value.replace(/\r\n?/g,'\n');
   if(rutinaUnificada!==combinarRutinaRecomendaciones(estado.original)) {
@@ -1349,6 +1373,7 @@ function resetAppointmentForm(){
     const month = String(today.getMonth() + 1).padStart(2, '0');
     const day = String(today.getDate()).padStart(2, '0');
     appointmentDate.value = `${year}-${month}-${day}`;
+    actualizarResumenCalendario(appointmentDate);
   }
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   const lastAppointment = Array.isArray(p?.appointments) && p.appointments.length ? p.appointments[0] : null;
@@ -1367,7 +1392,7 @@ function resetAppointmentForm(){
   ['appointmentOtherDiagnosis','appointmentRoutine',
    'appointmentObservations','appointmentNextDate','appointmentNextApprox'].forEach(id=>{
     const el=document.getElementById(id);
-    if(el) el.value='';
+    if(el) {el.value='';if(el.type==='date') actualizarResumenCalendario(el);}
   });
 
   const payment=document.getElementById('appointmentPayment');
@@ -2925,6 +2950,7 @@ renderProductsSettings();
 renderAttentionDiagnostics();
 renderAttentionCatalogs();
 renderGeneralSettings();
+prepararCalendarios();
 showAdmin('home');
 goLanding();
 
