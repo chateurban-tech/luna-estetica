@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261210-1"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261210-3"/>
 </head>
 <body>
 <div class="app">
@@ -522,14 +522,24 @@
     </div>
     <div id="appointmentDetailContent"></div>
     <p class="ficha-note no-print">Guarda los cambios antes de imprimir si deseas conservarlos en el historial.</p>
+    <p id="fichaEstadoGuardado" class="ficha-note no-print hidden">Al guardar con medio de pago, la atención pendiente se finalizará. Sin medio de pago, seguirá pendiente.</p>
     <div class="prototype-modal__actions">
       <button class="btn light" type="button" onclick="closeAppointmentDetailModal()">Cerrar</button>
       <button class="btn light" type="button" onclick="imprimirDetalleAtencion()">Imprimir / PDF</button>
       <button class="btn dark" id="saveAppointmentDetailButton" type="button" onclick="guardarDetalleAtencion()">Guardar cambios</button>
-      <button class="btn dark hidden" id="finalizeAppointmentDetailButton" type="button" onclick="guardarDetalleAtencion(true)">Finalizar atención</button>
     </div>
   </div>
 </div>
+
+<dialog id="confirmarQuitarFicha" class="confirmar-quitar-ficha" aria-labelledby="tituloQuitarFicha" aria-describedby="textoQuitarFicha">
+  <form method="dialog">
+    <div class="confirmar-quitar-icono" aria-hidden="true">🗑</div>
+    <h3 id="tituloQuitarFicha">¿Quitar tratamiento?</h3>
+    <p id="textoQuitarFicha"></p>
+    <p class="confirmar-quitar-nota">El cambio se aplicará al guardar la ficha.</p>
+    <div class="confirmar-quitar-botones"><button type="submit" class="btn light" value="cancelar">No, cancelar</button><button type="submit" class="btn dark" value="quitar">Sí, quitar</button></div>
+  </form>
+</dialog>
 
 <div id="allPatientsModal" class="prototype-modal hidden">
   <div class="prototype-modal__backdrop" onclick="closeAllPatientsModal()"></div>
@@ -550,7 +560,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261210-2" defer></script>
+<script src="luna_estetica.js?v=20261210-3" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
