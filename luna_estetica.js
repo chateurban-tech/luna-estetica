@@ -910,6 +910,7 @@ function prepararCalendarios(raiz=document){
   raiz.querySelectorAll('input[type="date"]').forEach(input=>{
     if(input.closest('.calendario-luna')) return;
     const recomendado=['appointmentNextDate','fichaProxima'].includes(input.id);
+    if(!recomendado) return;
     const bloque=document.createElement('div');bloque.className='calendario-luna'+(recomendado?' calendario-luna-recomendado':'');
     const linea=document.createElement('div');linea.className='calendario-luna-linea';
     const icono=document.createElement('span');icono.className='calendario-luna-icono';icono.setAttribute('aria-hidden','true');icono.textContent='▦';
