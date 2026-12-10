@@ -3980,3 +3980,13 @@ textarea,
   .ficha-item{grid-template-columns:minmax(0,1fr) 25mm!important;gap:2mm!important;margin:0!important;break-inside:avoid}.ficha-item[data-tipo="producto"]{grid-template-columns:minmax(0,1fr) 15mm 25mm!important}
   .ficha-items-head{grid-template-columns:1fr 25mm!important;font-size:7pt!important}.ficha-products-head{grid-template-columns:1fr 15mm 25mm!important}
 }
+
+/* Menú: opción activa con fondo dorado de Luna. */
+#admin .sidebar .nav > button.active,
+#admin .sidebar .nav > button.active:hover,
+#admin .sidebar .nav > button.active:focus-visible{
+  background:#b99b6b !important;
+  color:#171512 !important;
+  box-shadow:none !important;
+}
+#admin .sidebar .nav > button.active .nav-label{color:#171512 !important;font-weight:700 !important}
