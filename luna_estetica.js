@@ -903,7 +903,35 @@ function filaFichaItem(item, tipo) {
     <select class="item-name" aria-label="${producto ? 'Producto' : 'Tratamiento'}" onchange="seleccionarItemFicha(this)">${nombre ? `<option value="__original" selected>${esc(nombre)} (registrado)</option>` : `<option value="" selected>Seleccionar ${tipo}</option>`}${opciones}</select>
     ${producto ? `<input class="item-qty" aria-label="Cantidad" type="number" min="1" step="1" value="${esc(item.qty ?? 1)}">` : ''}
     <input class="item-price" aria-label="Precio unitario" type="number" min="0" step="0.01" value="${esc(item.price ?? 0)}">
-    <button type="button" class="btn light ficha-remove" onclick="this.closest('.ficha-item').remove();actualizarTotalFicha()" aria-label="Quitar ${tipo}">×</button></div>`;
+    <button type="button" class="btn light ficha-remove" onclick="confirmarQuitarItemFicha(this)" aria-label="Quitar ${tipo}" title="Quitar ${tipo}">🗑</button></div>`;
+}
+function confirmarQuitarItemFicha(boton){
+  const fila=boton.closest('.ficha-item');
+  const tipo=fila.dataset.tipo==='producto'?'producto':'tratamiento';
+  if(!window.confirm(`¿Quitar este ${tipo} de la atención? El cambio se aplicará al guardar.`)) return;
+  fila.remove();actualizarTotalFicha();
+}
+function diagnosticosFichaHtml(anteriores){
+  const lista=[...new Set([...diagnoses,...anteriores])];
+  return lista.map(nombre=>`<button type="button" class="chip ficha-diagnostico ${anteriores.includes(nombre)?'active':''}" aria-pressed="${anteriores.includes(nombre)}" data-diagnostico="${esc(nombre)}" onclick="alternarDiagnosticoFicha(this)">${esc(nombre)}</button>`).join('');
+}
+function alternarDiagnosticoFicha(boton){
+  boton.classList.toggle('active');boton.setAttribute('aria-pressed',String(boton.classList.contains('active')));
+  detalleAtencionActual.diagnosticosEditados=true;
+}
+function obtenerDiagnosticosFicha(estado){
+  const nuevos=document.getElementById('fichaOtrosDiagnosticos').value.trim();
+  if(!estado.diagnosticosEditados && !nuevos) return estado.original.diagnoses || [];
+  const seleccionados=[...document.querySelectorAll('#fichaDiagnosticos .ficha-diagnostico.active')].map(b=>b.dataset.diagnostico);
+  const anteriores=(estado.original.diagnoses || []).filter(x=>seleccionados.includes(x));
+  return [...new Set([...anteriores,...seleccionados,...nuevos.split(',').map(x=>x.trim()).filter(Boolean)])];
+}
+function combinarRutinaRecomendaciones(atencion){
+  const rutina=String(atencion.routine || '').replace(/\r\n?/g,'\n');
+  const recomendacion=String(atencion.recommendation || '').replace(/\r\n?/g,'\n');
+  if(!rutina.trim()) return recomendacion;
+  if(!recomendacion.trim() || rutina.trim()===recomendacion.trim()) return rutina;
+  return rutina+'\n\n'+recomendacion;
 }
 function seleccionarItemFicha(select) {
   const row=select.closest('.ficha-item');
@@ -932,9 +960,9 @@ function showAppointmentDetail(id){
       ${campoFicha('Nombre','fichaNombre',p.firstName || '')}${campoFicha('Apellido','fichaApellido',p.lastName || '')}${campoFicha('DNI','fichaDni',p.dni || '', 'text','inputmode="numeric" maxlength="8"')}${campoFicha('Celular','fichaCelular',p.datosEditables.celular || '', 'text','inputmode="numeric" maxlength="9"')}${campoFicha('Nacimiento','fichaNacimiento',p.birthDate || '', 'date')}${campoFicha('Distrito','fichaDistrito',p.datosEditables.distrito || '')}${campoFicha('Ocupación','fichaOcupacion',p.datosEditables.ocupacion || '')}${campoFicha('Alergias / enfermedades','fichaAlergias',p.datosEditables.alergiasEnfermedades || '')}<label class="ficha-field"><span>Intervención previa</span><select id="fichaIntervencion"><option value="" ${!['Sí','No'].includes(p.previousFaceProcedure)?'selected':''}>No indicado</option><option value="Sí" ${p.previousFaceProcedure==='Sí'?'selected':''}>Sí</option><option value="No" ${p.previousFaceProcedure==='No'?'selected':''}>No</option></select></label>${campoFicha('Detalle de intervención','fichaIntervencionDetalle',p.previousFaceProcedureDetails || '')}
     </div>
     <h3>Evaluación</h3><div class="ficha-grid">
-      <label class="ficha-field"><span>Diagnósticos (separados por coma)</span><textarea id="fichaDiagnosticos" rows="2">${esc((a.diagnoses || []).join(', '))}</textarea></label>
-      <label class="ficha-field"><span>Recomendaciones</span><textarea id="fichaRecomendacion" rows="2">${esc(a.recommendation || '')}</textarea></label>
-      <label class="ficha-field"><span>Rutina / indicaciones</span><textarea id="fichaRutina" rows="2">${esc(a.routine || '')}</textarea></label>
+      <div class="ficha-field"><span>Diagnósticos</span><div id="fichaDiagnosticos" class="chips ficha-diagnosticos">${diagnosticosFichaHtml(a.diagnoses || [])}</div></div>
+      <label class="ficha-field"><span>Otros diagnósticos</span><input id="fichaOtrosDiagnosticos" placeholder="Agregar diagnóstico (separados por coma)"></label>
+      <label class="ficha-field"><span>Rutina y recomendaciones</span><textarea id="fichaRutinaUnificada" rows="3">${esc(combinarRutinaRecomendaciones(a))}</textarea></label>
       <label class="ficha-field"><span>Observaciones</span><textarea id="fichaObservaciones" rows="2">${esc(a.observations || '')}</textarea></label></div>
     <h3>Tratamientos</h3><div class="ficha-items-head"><span>Nombre</span><span>Precio (S/)</span></div><div id="fichaTratamientos">${(a.treatments || []).map(x=>filaFichaItem(x,'tratamiento')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('tratamiento')">+ Agregar tratamiento</button>
     <h3>Productos</h3><div class="ficha-items-head ficha-products-head"><span>Nombre</span><span>Cantidad</span><span>Precio unitario (S/)</span></div><div id="fichaProductos">${(a.products || []).map(x=>filaFichaItem(x,'producto')).join('')}</div><button class="btn light no-print ficha-add" type="button" onclick="agregarItemFicha('producto')">+ Agregar producto</button>
@@ -1011,9 +1039,13 @@ async function guardarDetalleAtencion(finalizar=false){
   if(type==='monto' && value>Math.round(subtotal*100)/100){error.textContent='El descuento no puede ser mayor que el subtotal.';error.classList.remove('hidden');return;}
   const oldDiscount=estado.original.descuentoDetalle || {};
   const unchanged=oldDiscount.tipo===type && Number(oldDiscount.valor)===value;
-  const changes={date:get('fichaFecha'),branch:get('fichaSede'),specialist:get('fichaEspecialista'),diagnoses:get('fichaDiagnosticos').split(',').map(x=>x.trim()).filter(Boolean),recommendation:get('fichaRecomendacion'),routine:get('fichaRutina'),observations:get('fichaObservaciones'),treatments,products,payment:get('fichaPago'),discount:type==='monto'?value:0,descuentoDetalle:{tipo:type,valor:type==='none'?0:value,nombre:unchanged?oldDiscount.nombre || '':'',promocionId:unchanged?oldDiscount.promocionId || '':''},nextMode:get('fichaProximaTipo'),nextRecommendation:get('fichaProxima')};
+  const changes={date:get('fichaFecha'),branch:get('fichaSede'),specialist:get('fichaEspecialista'),diagnoses:obtenerDiagnosticosFicha(estado),observations:get('fichaObservaciones'),treatments,products,payment:get('fichaPago'),discount:type==='monto'?value:0,descuentoDetalle:{tipo:type,valor:type==='none'?0:value,nombre:unchanged?oldDiscount.nombre || '':'',promocionId:unchanged?oldDiscount.promocionId || '':''},nextMode:get('fichaProximaTipo'),nextRecommendation:get('fichaProxima')};
+  const rutinaUnificada=document.getElementById('fichaRutinaUnificada').value.replace(/\r\n?/g,'\n');
+  if(rutinaUnificada!==combinarRutinaRecomendaciones(estado.original)) {
+    changes.routine=rutinaUnificada;
+    changes.recommendation='';
+  }
   if(finalizar) changes.estadoAtencion='finalizada';
-  if(get('fichaDiagnosticos')===(estado.original.diagnoses || []).join(', ')) changes.diagnoses=estado.original.diagnoses || [];
   const itemsIguales=(a,b,producto)=>a.length===b.length && a.every((x,i)=>x.name===String(b[i].name || '') && Number(x.price)===Number(b[i].price || 0) && (!producto || Number(x.qty)===Number(b[i].qty)));
   const originalTipo=oldDiscount.tipo || 'monto';
   const originalValor=originalTipo==='porcentaje'?Number(oldDiscount.valor || 0):Number(estado.original.discount || 0);
