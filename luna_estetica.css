@@ -3911,6 +3911,17 @@ textarea,
 .ficha-item[data-tipo="producto"]{grid-template-columns:minmax(0,1fr) 85px 115px 42px}
 .ficha-remove{padding:4px!important}
 .ficha-proxima{grid-column:1 / -1}
+.calendario-luna{width:100%;min-width:0;box-sizing:border-box;padding:10px 12px;border:1px solid #e0d9cf;border-radius:10px;background:#fcfbf9}
+.calendario-luna-recomendado{border-color:#c4a578;background:#fcfaf6}
+.calendario-luna-linea{display:flex;align-items:center;gap:10px;min-width:0}
+.calendario-luna-icono{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:7px;background:#f2eadc;color:#9c7945;font-size:21px;line-height:1}
+.calendario-luna input[type="date"]{flex:1;min-width:0;width:100%;cursor:pointer}
+.calendario-luna input[type="date"]::-webkit-calendar-picker-indicator{cursor:pointer;min-width:20px;min-height:20px}
+.calendario-luna-fecha{margin:6px 0 0 40px;font-size:12px;color:#4b4339;line-height:1.35}
+.calendario-luna-fecha:empty{display:none}
+.calendario-luna-nota{margin:6px 0 0 40px;font-size:11px;line-height:1.35;color:#71675b}
+@media(max-width:420px){.calendario-luna{padding:9px}.calendario-luna-linea{gap:7px}.calendario-luna-fecha,.calendario-luna-nota{margin-left:37px}}
+@media print{.calendario-luna{padding:0;border:0;background:transparent}.calendario-luna-icono,.calendario-luna-fecha,.calendario-luna-nota{display:none!important}}
 #appointmentDetailModal .prototype-modal__actions{flex-wrap:wrap;gap:9px}
 #appointmentDetailModal .prototype-modal__actions .btn{padding:9px 16px;font-size:14px;min-height:44px}
 .confirmar-quitar-ficha{width:min(460px,calc(100% - 32px));max-width:none;border:1px solid #e3dfd9;border-radius:14px;padding:24px;background:#fff;color:#171512;box-shadow:0 16px 48px rgba(0,0,0,.25);text-align:center}
