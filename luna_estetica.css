@@ -3910,6 +3910,17 @@ textarea,
 .ficha-item{display:grid;grid-template-columns:minmax(0,1fr) 115px 42px;gap:8px;margin-bottom:6px}
 .ficha-item[data-tipo="producto"]{grid-template-columns:minmax(0,1fr) 85px 115px 42px}
 .ficha-remove{padding:4px!important}
+.ficha-proxima{grid-column:1 / -1}
+#appointmentDetailModal .prototype-modal__actions{flex-wrap:wrap;gap:9px}
+#appointmentDetailModal .prototype-modal__actions .btn{padding:9px 16px;font-size:14px;min-height:44px}
+.confirmar-quitar-ficha{width:min(460px,calc(100% - 32px));max-width:none;border:1px solid #e3dfd9;border-radius:14px;padding:24px;background:#fff;color:#171512;box-shadow:0 16px 48px rgba(0,0,0,.25);text-align:center}
+.confirmar-quitar-ficha::backdrop{background:rgba(0,0,0,.48)}
+.confirmar-quitar-icono{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 12px;background:#f6efe3;border-radius:50%;font-size:22px}
+.confirmar-quitar-ficha h3{margin:0 0 10px;font-size:20px}
+.confirmar-quitar-ficha p{margin:0 0 12px;line-height:1.45}
+.confirmar-quitar-ficha .confirmar-quitar-nota{color:#71675b;font-size:13px}
+.confirmar-quitar-botones{display:flex;gap:10px;margin-top:18px}
+.confirmar-quitar-botones .btn{flex:1;min-width:0;min-height:44px}
 .ficha-diagnosticos{gap:6px}
 .ficha-diagnostico{min-height:36px}
 .ficha-items-head{display:grid;grid-template-columns:1fr 165px;gap:8px;font-size:11px;font-weight:700;margin-bottom:5px}
