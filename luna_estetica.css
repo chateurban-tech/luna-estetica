@@ -4010,3 +4010,36 @@ textarea,
   #adminHome #recentPatients .patient-row{padding:10px 12px !important;gap:8px !important}
 }
 @media(max-width:360px){#adminHome .birthday-card.birthday-compact{grid-template-columns:auto minmax(0,1fr) auto}.birthday-compact-badge{grid-column:2}.birthday-compact-button{grid-column:3;grid-row:1 / span 2}}
+
+/* Inicio compacto: tres cumpleaños en PC, dos en tablet y uno en celular. */
+#adminHome .search-panel{padding:20px !important}
+#adminHome .search-panel h1{font-size:24px;margin:0 0 12px;line-height:1.2}
+#adminHome .search-row{margin-top:0;grid-template-columns:minmax(0,1fr) auto}
+#adminHome .searchbox input{min-width:0;width:100%;height:48px}
+#adminHome .search-row>.btn{min-height:48px}
+#adminHome .birthday-compact-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}
+@media(min-width:601px) and (max-width:1100px){
+  #adminHome .birthday-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}
+  #adminHome .birthday-card.birthday-compact{gap:5px;padding:7px !important;min-height:58px !important}
+  #adminHome .birthday-compact-date strong{font-size:16px}
+  #adminHome .birthday-compact-name{font-size:12px}
+  #adminHome .birthday-compact-badge{padding:4px;font-size:9px}
+  #adminHome .birthday-compact-button{padding:6px !important;font-size:10px !important}
+  #adminHome .search-row{grid-template-columns:minmax(0,1fr) auto !important}
+  #adminHome .search-row>.btn{width:auto !important}
+}
+@media(max-width:600px){
+  #adminHome .birthday-grid{grid-template-columns:1fr !important}
+  #adminHome .search-row{grid-template-columns:1fr !important}
+}
+
+/* Saludo y cumpleaños compactos sin reducir el área táctil. */
+#adminHome .admin-top #homeGreeting{font-size:21.25px !important;line-height:1.2 !important}
+#adminHome .birthday-card.birthday-compact{grid-template-columns:auto minmax(0,1fr) auto auto !important;min-height:56px !important;padding:5px 8px !important}
+#adminHome .birthday-compact-badge,#adminHome .birthday-compact-button{grid-column:auto !important;grid-row:auto !important}
+@media(max-width:700px){
+  #adminHome .admin-top{display:flex !important;flex-direction:row !important;align-items:flex-start !important;justify-content:space-between !important;gap:8px !important}
+  #adminHome .admin-top>div{min-width:0;flex:1 1 auto}
+  #adminHome .admin-top #homeGreeting{font-size:20.4px !important}
+  #adminHome .admin-top>button{flex:0 0 auto;width:auto !important;min-height:44px;padding:8px 10px;white-space:nowrap}
+}
