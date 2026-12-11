@@ -4043,3 +4043,10 @@ textarea,
   #adminHome .admin-top #homeGreeting{font-size:20.4px !important}
   #adminHome .admin-top>button{flex:0 0 auto;width:auto !important;min-height:44px;padding:8px 10px;white-space:nowrap}
 }
+
+/* Estado de guardado de la ficha. */
+.ficha-estado-operacion{margin:10px 0;padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.4}
+.ficha-estado-operacion.guardando{background:#f5f1e9;color:#59452b}
+.ficha-estado-operacion.guardado{background:#edf7f0;color:#195632}
+.ficha-estado-operacion.error{background:#fff0ec;color:#8a3025}
+@media(max-width:600px){#adminHome .birthday-heading{gap:8px}#adminHome .birthday-heading>button{white-space:nowrap;min-height:44px}#adminHome .birthday-heading>div{min-width:0}#adminHome .birthday-compact-button{min-height:44px !important}}
