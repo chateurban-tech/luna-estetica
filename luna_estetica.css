@@ -4081,3 +4081,6 @@ textarea,
 #settings .status-pill{padding:4px 9px;border-radius:20px}
 @media(max-width:850px){#settings .settings-nav{display:flex;overflow-x:auto;overscroll-behavior-inline:contain}#settings .settings-tab{flex:0 0 auto;min-width:118px}#settings .settings-grid-pro{grid-template-columns:1fr}}
 @media(max-width:600px){#settings .settings-page-title{font-size:22px}#settings .settings-header{flex-direction:column;align-items:stretch}#settings .settings-header .btn{align-self:flex-start}#settings .settings-list__row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px 10px}#settings .settings-list__head{display:none}#settings .settings-list__row>div{min-width:0;overflow-wrap:anywhere}#settings .settings-card{padding:14px}#settings .settings-nav{margin-bottom:12px}}
+
+/* Sedes queda al final, en la columna derecha cuando hay espacio. */
+@media(min-width:851px){#settings .settings-card:has(#branchesList){grid-column:2}}
