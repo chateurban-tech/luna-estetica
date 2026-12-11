@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261210-6"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261211-1"/>
 </head>
 <body>
 <div class="app">
@@ -189,13 +189,11 @@
         <div class="search-row"><div class="searchbox"><input id="searchInput" placeholder="Buscar paciente..." oninput="renderSearch()"/></div><button class="btn dark" onclick="showPatient()">+ Nuevo paciente</button></div>
         <div class="search-results" id="searchResults"></div>
       </div>
+      <div class="section-title birthday-heading"><div><h3>Próximos cumpleaños</h3><span>Durante los próximos 15 días</span></div><button id="birthdayToggle" class="btn text hidden" type="button" onclick="alternarCumpleanos()" aria-expanded="false">Ver todos</button></div>
+      <div id="upcomingBirthdays" class="birthday-grid"></div>
       <div class="section-title"><h3>Pacientes recientes</h3><button class="btn text" type="button" onclick="openAllPatientsModal()">Ver todos</button></div>
       <div id="patientLoadStatus" role="status" aria-live="polite"></div>
       <div id="recentPatients"></div>
-      <div class="section-title">
-        <h3>Próximos cumpleaños</h3>
-      </div>
-      <div id="upcomingBirthdays" class="birthday-grid"></div>
     </div>
 
     <div id="agenda" class="admin-page hidden">
@@ -560,7 +558,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261210-6" defer></script>
+<script src="luna_estetica.js?v=20261211-1" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
