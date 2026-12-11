@@ -1603,41 +1603,36 @@ function getUpcomingBirthdays(list){
     const daysLeft = Math.round(diffMs / (1000*60*60*24));
     const turning = nextBirthday.getFullYear() - birth.getFullYear();
     return {...p, nextBirthday, daysLeft, turning};
-  }).filter(p => p.daysLeft >= 0 && p.daysLeft <= 14)
+  }).filter(p => p.daysLeft >= 0 && p.daysLeft <= 15)
     .sort((a,b) => a.daysLeft - b.daysLeft);
 }
 
+let mostrarTodosCumpleanos = false;
+function alternarCumpleanos(){
+  mostrarTodosCumpleanos=!mostrarTodosCumpleanos;
+  renderUpcomingBirthdays();
+}
 function renderUpcomingBirthdays(){
   const el = document.getElementById('upcomingBirthdays');
   if(!el) return;
   const months = ['ENE','FEB','MAR','ABR','MAY','JUN','JUL','AGO','SEP','OCT','NOV','DIC'];
   const upcoming = getUpcomingBirthdays(patients);
+  const toggle=document.getElementById('birthdayToggle');
+  if(toggle){toggle.classList.toggle('hidden',upcoming.length<=3);toggle.textContent=mostrarTodosCumpleanos?'Ver menos':'Ver todos';toggle.setAttribute('aria-expanded',String(mostrarTodosCumpleanos));}
   if(!upcoming.length){
-    el.innerHTML = '<div class="card empty-birthday">No hay cumpleaños en los próximos 14 días.</div>';
+    el.innerHTML = '<div class="card empty-birthday">No hay cumpleaños en los próximos 15 días.</div>';
     return;
   }
-  el.innerHTML = upcoming.map(p => {
+  el.innerHTML = (mostrarTodosCumpleanos ? upcoming : upcoming.slice(0,3)).map(p => {
     const d = p.nextBirthday.getDate();
     const m = months[p.nextBirthday.getMonth()];
     const badge = p.daysLeft === 0 ? 'Hoy' : p.daysLeft === 1 ? 'Mañana' : 'En ' + p.daysLeft + ' días';
     return `
-      <div class="birthday-card card">
-        <div class="birthday-top">
-          <div>
-            <div class="birthday-date">${String(d).padStart(2,'0')}</div>
-            <div class="birthday-month">${m}</div>
-          </div>
-          <div class="birthday-badge">${badge}</div>
-        </div>
-        <div class="birthday-name">${esc(p.name)}</div>
-        <div class="muted">Cumplirá ${p.turning} años</div>
-        <div class="birthday-meta">
-          <div>DNI ${esc(p.dni)}</div>
-          <div>${esc(p.cell)}</div>
-        </div>
-        <div class="birthday-actions">
-          <button class="btn light" type="button" onclick="viewPatient('${String(p.dni).replace(/'/g,"")}')">Ver ficha</button>
-        </div>
+      <div class="birthday-card birthday-compact card">
+        <div class="birthday-compact-date"><strong>${String(d).padStart(2,'0')}</strong> ${m}</div>
+        <div class="birthday-compact-name">${esc(p.name)}</div>
+        <div class="birthday-compact-badge">${badge}</div>
+        <button class="btn light birthday-compact-button" type="button" onclick="viewPatient(${esc(JSON.stringify(String(p.dni)))})">Ver ficha</button>
       </div>
     `;
   }).join('');
