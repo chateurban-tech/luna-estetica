@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261211-1"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261211-3"/>
 </head>
 <body>
 <div class="app">
@@ -183,10 +183,8 @@
     <div id="adminHome" class="admin-page">
       <div class="admin-top"><div><h2 id="homeGreeting">Bienvenido</h2><div id="homeCurrentDate" class="muted"></div></div><button class="btn light" onclick="goLanding()">Cerrar sesión</button></div>
       <div class="search-panel card">
-        <div class="eyebrow">PACIENTES</div>
-        <h1>Encuentra a tu paciente</h1>
-        <p class="muted">Busca por nombre, DNI, celular o ID de paciente.</p>
-        <div class="search-row"><div class="searchbox"><input id="searchInput" placeholder="Buscar paciente..." oninput="renderSearch()"/></div><button class="btn dark" onclick="showPatient()">+ Nuevo paciente</button></div>
+        <h1>Buscar paciente</h1>
+        <div class="search-row"><div class="searchbox"><input id="searchInput" aria-label="Buscar por nombre, DNI, celular o ID" placeholder="Nombre, DNI, celular o ID" oninput="renderSearch()"/></div><button class="btn dark" onclick="showPatient()">+ Nuevo paciente</button></div>
         <div class="search-results" id="searchResults"></div>
       </div>
       <div class="section-title birthday-heading"><div><h3>Próximos cumpleaños</h3><span>Durante los próximos 15 días</span></div><button id="birthdayToggle" class="btn text hidden" type="button" onclick="alternarCumpleanos()" aria-expanded="false">Ver todos</button></div>
@@ -558,7 +556,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261211-1" defer></script>
+<script src="luna_estetica.js?v=20261211-2" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
