@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261211-4"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261211-5"/>
 </head>
 <body>
 <div class="app">
@@ -216,14 +216,13 @@
     <div id="settings" class="admin-page hidden">
       <div class="admin-top">
         <div>
-          <div class="muted" style="font-size:12px">Configuración</div>
-          <h2 style="margin-top:5px">Catálogos y parámetros</h2>
+          <h2 class="settings-page-title">Configuración</h2>
+          <p class="settings-page-subtitle">Administra los catálogos y parámetros de Luna Estética.</p>
         </div>
       </div>
 
       <div class="settings-layout">
         <aside class="settings-nav card">
-          <div class="eyebrow">SECCIONES</div>
           <button class="settings-tab active" onclick="showSettingsTab('general', this)">General</button>
           <button class="settings-tab" onclick="showSettingsTab('specialists', this)">Especialistas</button>
           <button class="settings-tab" onclick="showSettingsTab('diagnostics', this)">Diagnósticos</button>
