@@ -3990,3 +3990,23 @@ textarea,
   box-shadow:none !important;
 }
 #admin .sidebar .nav > button.active .nav-label{color:#171512 !important;font-weight:700 !important}
+
+/* Inicio: cumpleaños visibles y listas compactas. */
+#adminHome .section-title{margin:22px 0 10px}
+#adminHome .birthday-heading>div{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px 16px}
+#adminHome .birthday-heading span{color:#71675b;font-size:12px}
+#adminHome .birthday-grid{grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:10px !important}
+#adminHome .birthday-card.birthday-compact{display:grid !important;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:8px;min-height:64px !important;padding:8px 10px !important;border-radius:10px !important}
+#adminHome .birthday-compact-date{white-space:nowrap;color:#8d7146;font-size:10px}
+#adminHome .birthday-compact-date strong{font-size:18px}
+#adminHome .birthday-compact-name{min-width:0;font-size:13px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+#adminHome .birthday-compact-badge{white-space:nowrap;padding:5px 7px;border-radius:999px;background:#f5efe5;color:#745b35;font-size:10px;font-weight:700}
+#adminHome .birthday-compact-button{min-width:0 !important;min-height:44px !important;width:auto !important;padding:7px 9px !important;font-size:11px !important;white-space:nowrap}
+#adminHome #recentPatients .patient-row{padding:10px 14px;margin-bottom:6px;gap:12px;min-height:64px}
+#adminHome #recentPatients .patient-row>.btn{min-height:44px}
+@media(max-width:1100px){#adminHome .birthday-grid{grid-template-columns:repeat(2,minmax(0,1fr)) !important}}
+@media(max-width:700px){
+  #adminHome .birthday-grid{grid-template-columns:1fr !important;gap:8px !important}
+  #adminHome #recentPatients .patient-row{padding:10px 12px !important;gap:8px !important}
+}
+@media(max-width:360px){#adminHome .birthday-card.birthday-compact{grid-template-columns:auto minmax(0,1fr) auto}.birthday-compact-badge{grid-column:2}.birthday-compact-button{grid-column:3;grid-row:1 / span 2}}
