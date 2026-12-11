@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261211-5"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261211-6"/>
 </head>
 <body>
 <div class="app">
@@ -242,11 +242,6 @@
             </div>
             <div class="settings-grid-pro">
               <div class="settings-card card">
-                <h4>Sedes</h4>
-                <div id="branchesList" class="settings-mini-list"></div>
-                <button class="btn dark" onclick="openSimpleListModal('branch')">+ Agregar sede</button>
-              </div>
-              <div class="settings-card card">
                 <h4>Medios de pago</h4>
                 <div id="paymentMethodsList" class="settings-mini-list"></div>
                 <button class="btn dark" onclick="openSimpleListModal('payment')">+ Agregar medio de pago</button>
@@ -266,6 +261,11 @@
                 <h4>Estados de cita</h4>
                 <div id="statusesList" class="settings-mini-list"></div>
                 <button class="btn light" onclick="openSimpleListModal('status')">Administrar estados</button>
+              </div>
+              <div class="settings-card card">
+                <h4>Sedes</h4>
+                <div id="branchesList" class="settings-mini-list"></div>
+                <button class="btn dark" onclick="openSimpleListModal('branch')">+ Agregar sede</button>
               </div>
             </div>
           </div>
