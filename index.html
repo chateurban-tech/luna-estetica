@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261211-3"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261211-4"/>
 </head>
 <body>
 <div class="app">
@@ -519,6 +519,7 @@
     <div id="appointmentDetailContent"></div>
     <p class="ficha-note no-print">Guarda los cambios antes de imprimir si deseas conservarlos en el historial.</p>
     <p id="fichaEstadoGuardado" class="ficha-note no-print hidden">Al guardar con medio de pago, la atención pendiente se finalizará. Sin medio de pago, seguirá pendiente.</p>
+    <p id="fichaEstadoOperacion" class="ficha-estado-operacion hidden no-print" role="status" aria-live="polite"></p>
     <div class="prototype-modal__actions">
       <button class="btn light" type="button" onclick="closeAppointmentDetailModal()">Cerrar</button>
       <button class="btn light" type="button" onclick="imprimirDetalleAtencion()">Imprimir / PDF</button>
@@ -556,7 +557,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261211-2" defer></script>
+<script src="luna_estetica.js?v=20261211-3" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
