@@ -157,6 +157,8 @@ function mapearPacienteApi(item) {
     revisionEdicion:
       String(item.revisionEdicion || ''),
 
+    categoriaPaciente: String(item.categoriaPaciente || '').trim(),
+
     datosEditables: {
       nombre: String(item.nombre || '').trim(),
       apellido: String(item.apellido || '').trim(),
@@ -658,9 +660,14 @@ refs.forEach(r=>{
 
 let selectedPatientDni = '';
 
+function distintivoCategoria(categoria, conTexto=false){
+  if(!['estandar','vip'].includes(categoria)) return '';
+  const nombre=categoria==='vip'?'VIP':'Estándar', icono=categoria==='vip'?'◆':'★';
+  return '<span class="patient-category '+categoria+'" aria-label="Categoría: '+nombre+'" title="'+nombre+'">'+icono+(conTexto?' '+nombre:'')+'</span>';
+}
 function patientHtml(p){
   return `<div class="patient-row card">
-    <div class="avatar">${esc((p.name||'?')[0])}</div>
+    <div class="avatar">${distintivoCategoria(p.categoriaPaciente)}${esc((p.name||'?')[0])}</div>
     <div><strong>${esc(p.name)}</strong><div class="meta">DNI ${esc(p.dni)} &nbsp;·&nbsp; ${esc(p.cell)} &nbsp;·&nbsp; ${esc(p.age)}</div></div>
     <div><div class="eyebrow">ÚLTIMA ATENCIÓN</div><strong>${esc(p.last)}</strong></div>
     <button class="btn light" type="button" onclick="viewPatient(${esc(JSON.stringify(String(p.dni)))})">Ver ficha</button>
@@ -709,6 +716,8 @@ function renderSelectedPatientProfile(){
   setText('profileBreadcrumbName', p.name);
   setText('profileAvatar', initials);
   setText('profileFullName', p.name);
+  const categoriaPerfil=document.getElementById('profileCategoria');
+  if(categoriaPerfil){categoriaPerfil.innerHTML=distintivoCategoria(p.categoriaPaciente,true);categoriaPerfil.classList.toggle('hidden',!categoriaPerfil.innerHTML);}
   setText('profileMeta', `DNI ${p.dni} · ${p.cell} · Edad: ${p.age}`);
   setText('profileLastAttention', p.hasAttention ? p.last : 'Sin atenciones');
   setText('profilePatientCode', `PAC-${String(p.dni).slice(-6).padStart(6,'0')}`);
@@ -1163,6 +1172,8 @@ function openPatientEditModal(){
   document.getElementById('editPatientBranch').value=datos.sede;
   document.getElementById('editPatientReferral').value=datos.comoNosConocio;
   document.getElementById('editPatientAllergy').value=datos.alergiasEnfermedades;
+  const categoria=['estandar','vip'].includes(p.categoriaPaciente)?p.categoriaPaciente:'';
+  document.querySelectorAll('input[name="patientCategory"]').forEach(input=>{input.checked=input.value===categoria;});
 
   document.getElementById('patientEditModal')?.classList.remove('hidden');
   document.body.style.overflow='hidden';
@@ -1198,17 +1209,21 @@ async function savePatientEdit(){
     ocupacion: document.getElementById('editPatientOccupation').value.trim(),
     sede: document.getElementById('editPatientBranch').value.trim(),
     comoNosConocio: document.getElementById('editPatientReferral').value.trim(),
-    alergiasEnfermedades: document.getElementById('editPatientAllergy').value.trim()
+    alergiasEnfermedades: document.getElementById('editPatientAllergy').value.trim(),
+    categoriaPaciente: document.querySelector('input[name="patientCategory"]:checked')?.value || '',
+    categoriaAnterior: p.categoriaPaciente || ''
   };
   const button = document.getElementById('savePatientEditButton');
   if (button.disabled) return;
   button.disabled = true;
   try {
     const resultado = await enviarApi('actualizarPaciente', { paciente: datos });
+    if(resultado.versionCategoria!==1 || resultado.categoriaPaciente!==datos.categoriaPaciente) throw new Error('No se confirmó la categoría. Actualiza el servidor y revisa los datos personales antes de volver a guardar.');
     patientsDataVersion++;
     const actualizado = patients.find(item => item.idPaciente === p.idPaciente);
     if (actualizado) {
       actualizado.revisionEdicion = resultado.revisionEdicion;
+      actualizado.categoriaPaciente = resultado.categoriaPaciente;
       actualizado.datosEditables = datos;
       actualizado.firstName = firstName;
       actualizado.lastName = lastName;
