@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261211-6"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261214-1"/>
 </head>
 <body>
 <div class="app">
@@ -336,6 +336,7 @@
     <div id="profile" class="admin-page hidden">
       <div class="admin-top"><div><div class="muted" style="font-size:12px">Pacientes / <span id="profileBreadcrumbName">Andrea Ramírez</span></div><h2 style="margin-top:5px">Ficha del paciente</h2></div><div class="top-actions"><button class="btn light" type="button" onclick="openPatientEditModal()">Editar</button><button class="btn dark" onclick="showAdmin('appointment')">+ Nueva atención</button></div></div>
       <div class="patient-profile-heading">
+        <span id="profileCategoria" class="patient-category-label hidden"></span>
         <h1 id="profileFullName"></h1>
         <div id="profileMeta"></div>
         <div>Última atención: <span id="profileLastAttention">Sin atenciones</span></div>
@@ -495,6 +496,7 @@
       <div><label>SEDE</label><input id="editPatientBranch"></div>
       <div><label>¿CÓMO NOS CONOCIÓ?</label><input id="editPatientReferral"></div>
       <div class="prototype-modal__full"><label>ALERGIA O ENFERMEDAD</label><textarea id="editPatientAllergy" rows="3"></textarea></div>
+      <fieldset class="prototype-modal__full patient-category-choice"><legend>CATEGORÍA DEL PACIENTE</legend><label><input type="radio" name="patientCategory" value=""> Sin asignar</label><label><input type="radio" name="patientCategory" value="estandar"> ★ Estándar</label><label><input type="radio" name="patientCategory" value="vip"> ◆ VIP</label></fieldset>
     </div>
 
     <div class="prototype-modal__actions">
@@ -556,7 +558,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261211-3" defer></script>
+<script src="luna_estetica.js?v=20261214-1" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
