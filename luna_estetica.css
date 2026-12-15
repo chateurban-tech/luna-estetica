@@ -4084,3 +4084,17 @@ textarea,
 
 /* Sedes queda al final, en la columna derecha cuando hay espacio. */
 @media(min-width:851px){#settings .settings-card:has(#branchesList){grid-column:2}}
+
+/* Categoría opcional del paciente. */
+.patient-row .avatar{position:relative}
+.patient-row .avatar>.patient-category{position:absolute;left:-16px;top:50%;transform:translateY(-50%);font-size:13px;line-height:1}
+.patient-category.estandar{color:#7e7e7e}.patient-category.vip{color:#a4813c}
+.patient-profile-heading{position:relative;padding-right:115px !important}
+.patient-category-label{position:absolute;right:18px;top:18px;font-size:13px;font-weight:700}
+.patient-category-label .patient-category{display:inline-block;padding:5px 8px;border-radius:6px;background:#f2eee7;white-space:nowrap}
+.patient-category-choice{border:0;padding:0;margin:4px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.patient-category-choice legend{font-size:11px;font-weight:600;margin-bottom:6px}
+.patient-category-choice label{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;border:1px solid #dedbd6;border-radius:7px;font-size:12px;cursor:pointer}
+.patient-category-choice label:has(input:checked){background:#eee2cc;border-color:#b99b6b}
+.patient-category-choice input{width:auto;margin:0;accent-color:#96753f}
+@media(max-width:600px){.patient-profile-heading{padding-right:85px !important}.patient-category-label{right:10px;top:10px;font-size:11px}.patient-row .avatar>.patient-category{left:-12px;font-size:11px}}
