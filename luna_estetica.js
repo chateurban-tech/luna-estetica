@@ -662,8 +662,12 @@ let selectedPatientDni = '';
 
 function distintivoCategoria(categoria, conTexto=false){
   if(!['estandar','vip'].includes(categoria)) return '';
-  const nombre=categoria==='vip'?'VIP':'Estándar', icono=categoria==='vip'?'◆':'★';
-  return '<span class="patient-category '+categoria+'" aria-label="Categoría: '+nombre+'" title="'+nombre+'">'+icono+(conTexto?' '+nombre:'')+'</span>';
+  const nombre=categoria==='vip'?'VIP':'Estándar';
+  const figura=categoria==='vip'
+    ? '<path d="M3 7l4.5 3L12 4l4.5 6L21 7l-2 12H5L3 7z"/>'
+    : '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3z"/>';
+  const icono='<svg class="patient-category-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+figura+'</svg>';
+  return '<span class="patient-category '+categoria+'" aria-label="Categoría: '+nombre+'" title="'+nombre+'">'+icono+(conTexto?' <span>'+nombre+'</span>':'')+'</span>';
 }
 function patientHtml(p){
   return `<div class="patient-row card">
