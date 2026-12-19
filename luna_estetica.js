@@ -663,11 +663,8 @@ let selectedPatientDni = '';
 function distintivoCategoria(categoria, conTexto=false){
   if(!['estandar','vip'].includes(categoria)) return '';
   const nombre=categoria==='vip'?'VIP':'Estándar';
-  const figura=categoria==='vip'
-    ? '<path d="M3 7l4.5 3L12 4l4.5 6L21 7l-2 12H5L3 7z"/>'
-    : '<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3l-5.6 2.9 1.1-6.2L3 9.6l6.2-.9L12 3z"/>';
-  const icono='<svg class="patient-category-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+figura+'</svg>';
-  return '<span class="patient-category '+categoria+'" aria-label="Categoría: '+nombre+'" title="'+nombre+'">'+icono+(conTexto?' <span>'+nombre+'</span>':'')+'</span>';
+  const icono=categoria==='vip'?'fi-rr-crown':'fi-rr-star';
+  return '<span class="patient-category '+categoria+'" aria-label="Categoría: '+nombre+'" title="'+nombre+'"><i class="fi '+icono+' patient-category-icon" aria-hidden="true"></i>'+(conTexto?' <span>'+nombre+'</span>':'')+'</span>';
 }
 function patientHtml(p){
   return `<div class="patient-row card">
@@ -1167,6 +1164,7 @@ function openPatientEditModal(){
   if(!p){toast('No se encontró al paciente.');return}
 
   const datos = p.datosEditables;
+  estadoEdicionPaciente('', '');
   document.getElementById('editPatientFirstName').value=datos.nombre;
   document.getElementById('editPatientLastName').value=datos.apellido;
   document.getElementById('editPatientDni').value=datos.dni;
@@ -1184,10 +1182,17 @@ function openPatientEditModal(){
 }
 
 function closePatientEditModal(){
+  if(document.getElementById('savePatientEditButton')?.disabled) return;
   document.getElementById('patientEditModal')?.classList.add('hidden');
   document.body.style.overflow='';
 }
 
+function estadoEdicionPaciente(texto,tipo){
+  const el=document.getElementById('patientEditStatus');
+  if(!el) return;
+  el.className='patient-edit-status'+(texto?' '+tipo:' hidden');
+  el.textContent=texto;
+}
 async function savePatientEdit(){
   const p=patients.find(x=>String(x.dni)===String(selectedPatientDni));
   if(!p){toast('No se encontró al paciente.');return}
@@ -1220,6 +1225,8 @@ async function savePatientEdit(){
   const button = document.getElementById('savePatientEditButton');
   if (button.disabled) return;
   button.disabled = true;
+  button.textContent = 'Guardando…';
+  estadoEdicionPaciente('Guardando cambios…', 'guardando');
   try {
     const resultado = await enviarApi('actualizarPaciente', { paciente: datos });
     if(resultado.versionCategoria!==1 || resultado.categoriaPaciente!==datos.categoriaPaciente) throw new Error('No se confirmó la categoría. Actualiza el servidor y revisa los datos personales antes de volver a guardar.');
@@ -1245,13 +1252,15 @@ async function savePatientEdit(){
     refreshPatientLists();
     if (mismaFicha) {
       renderSelectedPatientProfile();
+      button.disabled = false;
       closePatientEditModal();
     }
     toast('Datos del paciente actualizados.');
   } catch(error) {
-    toast(error.message || 'No se pudieron guardar los cambios.');
+    estadoEdicionPaciente(error.message || 'No se pudo confirmar el guardado. Revisa la ficha antes de intentarlo nuevamente.', 'error');
   } finally {
     button.disabled = false;
+    button.textContent = 'Guardar cambios';
   }
 }
 
