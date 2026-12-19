@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
 <title>LUNA ESTÉTICA — Prototipo</title>
 <!-- Estilos separados para mantener la interfaz y la lógica independientes. -->
-<link rel="stylesheet" href="luna_estetica.css?v=20261218-1"/>
+<link rel="stylesheet" href="https://cdn-uicons.flaticon.com/uicons-regular-rounded/css/uicons-regular-rounded.css"/>
+<link rel="stylesheet" href="luna_estetica.css?v=20261218-2"/>
 </head>
 <body>
 <div class="app">
@@ -496,9 +497,11 @@
       <div><label>SEDE</label><input id="editPatientBranch"></div>
       <div><label>¿CÓMO NOS CONOCIÓ?</label><input id="editPatientReferral"></div>
       <div class="prototype-modal__full"><label>ALERGIA O ENFERMEDAD</label><textarea id="editPatientAllergy" rows="3"></textarea></div>
-      <fieldset class="prototype-modal__full patient-category-choice"><legend>CATEGORÍA DEL PACIENTE</legend><label><input type="radio" name="patientCategory" value=""> Sin asignar</label><label><input type="radio" name="patientCategory" value="estandar"> ★ Estándar</label><label><input type="radio" name="patientCategory" value="vip"> ◆ VIP</label></fieldset>
+      <fieldset class="prototype-modal__full patient-category-choice"><legend>CATEGORÍA DEL PACIENTE</legend><label><input type="radio" name="patientCategory" value=""> Sin asignar</label><label><input type="radio" name="patientCategory" value="estandar"><i class="fi fi-rr-star category-choice-icon" aria-hidden="true"></i> Estándar</label><label><input type="radio" name="patientCategory" value="vip"><i class="fi fi-rr-crown category-choice-icon" aria-hidden="true"></i> VIP</label></fieldset>
     </div>
 
+    <div class="patient-edit-status hidden" id="patientEditStatus" role="status" aria-live="polite"></div>
+    <div class="patient-icon-credit"><a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener noreferrer">Iconos por Flaticon</a></div>
     <div class="prototype-modal__actions">
       <button class="btn light" type="button" onclick="closePatientEditModal()">Cancelar</button>
       <button class="btn dark" id="savePatientEditButton" type="button" onclick="savePatientEdit()">Guardar cambios</button>
@@ -558,7 +561,7 @@
 
 </div>
 <!-- Lógica de interfaz y conexión con Apps Script. -->
-<script src="luna_estetica.js?v=20261218-1" defer></script>
+<script src="luna_estetica.js?v=20261218-2" defer></script>
 
 <div id="staffSelector" class="staff-modal hidden">
   <div class="staff-modal__backdrop" onclick="closeStaffSelector()"></div>
