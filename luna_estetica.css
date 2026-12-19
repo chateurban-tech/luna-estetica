@@ -4103,3 +4103,6 @@ textarea,
 .patient-row .avatar{margin-left:24px}
 .patient-row .avatar>.patient-category{left:-24px;width:20px;text-align:center}
 @media(max-width:600px){.patient-row .avatar{margin-left:21px}.patient-row .avatar>.patient-category{left:-21px;width:18px}}
+
+/* Iconos de categoría con trazo uniforme. */
+.patient-category-icon{display:inline-block;width:1em;height:1em;vertical-align:-0.12em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
